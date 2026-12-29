@@ -51,15 +51,13 @@ for (const post of posts) {
 {posts.length === 0 ? (
   <div class="notes-empty stagger-item" style="--stagger-delay: 120ms;">
     <div data-lang-only="en">
-      <p class="notes-heading">Notes</p>
       <p class="notes-placeholder">
-        Writing, study notes, and project logs will be published here soon.
+        No notes published yet — writing and study logs will appear here soon.
       </p>
     </div>
     <div data-lang-only="zh">
-      <p class="notes-heading">随笔与笔记</p>
       <p class="notes-placeholder">
-        学习笔记、技术记录与个人随笔将陆续更新于此。
+        暂无公开随笔，学习笔记与技术记录将陆续更新于此。
       </p>
     </div>
   </div>
@@ -75,21 +73,35 @@ for (const post of posts) {
         >
           <a href={`/${post.id}/`} class="post-row-link" data-fluid-surface>
             <div class={`post-item ${!themeConfig.date.dateOnRight ? 'date-left' : ''}`}>
-              {!themeConfig.date.dateOnRight && (
-                <p class="date font-features">
-                  <FormattedDate date={post.data.pubDate} context="list" />
-                </p>
-              )}
-              <p class="title">{post.data.title}</p>
-              {themeConfig.date.dateOnRight && (
-                <div class={themeConfig.general.postListDottedDivider ? 'dotted-divider' : 'divider'} />
-              )}
-              {themeConfig.date.dateOnRight && (
-                <div class="meta-right">
+              <div class="post-item-main">
+                {!themeConfig.date.dateOnRight && (
                   <p class="date font-features">
                     <FormattedDate date={post.data.pubDate} context="list" />
                   </p>
-                  <span class="row-arrow" aria-hidden="true">↗</span>
+                )}
+                <p class="title">{post.data.title}</p>
+                {themeConfig.date.dateOnRight && (
+                  <div class={themeConfig.general.postListDottedDivider ? 'dotted-divider' : 'divider'} />
+                )}
+                {themeConfig.date.dateOnRight && (
+                  <div class="meta-right">
+                    <p class="date font-features">
+                      <FormattedDate date={post.data.pubDate} context="list" />
+                    </p>
+                    <span class="row-arrow" aria-hidden="true">↗</span>
+                  </div>
+                )}
+              </div>
+              {(post.data.summary || (post.data.tags && post.data.tags.length > 0)) && (
+                <div class="post-item-sub">
+                  {post.data.summary && <p class="post-row-summary">{post.data.summary}</p>}
+                  {post.data.tags && post.data.tags.length > 0 && (
+                    <div class="post-row-tags" aria-hidden="true">
+                      {post.data.tags.map((tag) => (
+                        <span class="post-row-tag">{tag}</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -397,15 +409,61 @@ for (const post of posts) {
   .post-item {
     position: relative;
     z-index: 1;
-    height: 2.95rem;
+    padding: 0.72rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .post-item-main {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
+    min-height: 1.5rem;
   }
 
-  .post-item.date-left {
+  .post-item.date-left .post-item-main {
     justify-content: flex-start;
+  }
+
+  .post-item-sub {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .post-row-summary {
+    margin: 0;
+    flex: 1 1 16rem;
+    font-size: var(--font-size-xs);
+    line-height: 1.6;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post-row-tags {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
+  .post-row-tag {
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    color: var(--text-secondary);
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
   }
 
   .post-item.date-left .title {

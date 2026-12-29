@@ -9,7 +9,6 @@ import BackButton from '@/components/ui/BackButton.astro'
 import TableOfContents from '@/components/ui/TableOfContents.astro'
 import GradientMask from '@/components/ui/GradientMask.astro'
 import ReadingProgress from '@/components/ui/ReadingProgress.astro'
-import FontSwitcher from '@/components/ui/FontSwitcher.astro'
 import Comments from '@/components/ui/Comments.astro'
 import ImageOptimizer from '@/components/ui/ImageOptimizer.astro'
 import ImageViewer from '@/components/ui/ImageViewer.astro'
@@ -64,9 +63,6 @@ const metaDescription = summary || themeConfig.site.description
         <GradientMask />
         <div class="post-topbar">
           <BackButton />
-          <div class="post-tools">
-            {themeConfig.general.fontSwitcher && <FontSwitcher />}
-          </div>
         </div>
         {shouldRenderToc && <TableOfContents toc={toc} />}
         <header class="title">

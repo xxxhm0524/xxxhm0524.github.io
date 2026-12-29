@@ -7,7 +7,8 @@ export const themeConfig: ThemeConfig = {
     website: 'https://xxxhm0524.github.io/', // 你的博客域名（用于 RSS、Sitemap 与 OpenGraph）
     title: 'Tianyi Zhang', // 博客标题
     author: 'Tianyi Zhang', // 作者署名（与 OpenReview 英文全名保持一致）
-    description: 'Personal homepage and notes of Tianyi Zhang, Undergraduate Student at Chongqing University.', // 站点描述
+    description:
+      'Personal academic homepage of Tianyi Zhang (Hongshen Honors School, Chongqing University). Research interests: Data Compression and Efficient LLM Inference.', // 站点描述
     language: 'en' // 首次访问默认语言（'en' 便于 OpenReview 等国际访问者阅览；访客可随时点击右上角 EN / 中 切换并记住偏好）
   },
 

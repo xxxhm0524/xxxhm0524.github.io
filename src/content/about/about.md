@@ -4,14 +4,19 @@ title: 'About'
 
 <div class="profile-hero" data-lang-only="en">
   <p class="profile-bio">
-    I am <strong>Tianyi Zhang</strong>, an undergraduate student at <strong>Chongqing University</strong>.
-    This is my personal homepage and writing space, where I document study notes, technical explorations, and ongoing projects.
+    I am <strong>Tianyi Zhang</strong>, an undergraduate student in Computer Science and Technology at
+    <strong>Hongshen Honors School, Chongqing University</strong>. My research interests center on
+    <strong>Data Compression</strong> and <strong>Efficient LLM Inference</strong>.
   </p>
 
   <dl class="profile-meta">
     <div class="profile-meta-row">
-      <dt>Affiliation</dt>
-      <dd>Chongqing University, Chongqing, China</dd>
+      <dt>Education</dt>
+      <dd>B.Eng. in Computer Science and Technology, Hongshen Honors School, Chongqing University (2025 – Present)</dd>
+    </div>
+    <div class="profile-meta-row">
+      <dt>Interests</dt>
+      <dd>Data Compression · Efficient LLM Inference</dd>
     </div>
     <div class="profile-meta-row">
       <dt>Email</dt>
@@ -23,32 +28,30 @@ title: 'About'
       <dt>Links</dt>
       <dd class="profile-links">
         <a href="https://github.com/xxxhm0524" target="_blank" rel="noopener noreferrer" data-fluid-surface>GitHub</a>
-        <span class="meta-sep" aria-hidden="true">/</span>
-        <a href="/rss.xml" target="_blank" rel="noopener noreferrer" data-fluid-surface>RSS</a>
-        <!-- Uncomment to add OpenReview later:
+        <!-- Uncomment to add OpenReview or CV later:
         <span class="meta-sep" aria-hidden="true">/</span>
         <a href="https://openreview.net/profile?id=~Tianyi_Zhang..." target="_blank" rel="noopener noreferrer" data-fluid-surface>OpenReview</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <a href="/cv.pdf" target="_blank" rel="noopener noreferrer" data-fluid-surface>CV</a>
         -->
       </dd>
     </div>
-    <!-- Uncomment to add Research Interests later:
-    <div class="profile-meta-row">
-      <dt>Interests</dt>
-      <dd>Machine Learning, Natural Language Processing, ...</dd>
-    </div>
-    -->
   </dl>
 </div>
 
 <div class="profile-hero" data-lang-only="zh">
   <p class="profile-bio">
-    你好，我是 <strong>张天逸</strong>，现为<strong>重庆大学</strong>本科生。这里是我记录学习笔记、技术探索与个人思考的极简主页。
+    你好，我是 <strong>张天逸</strong>，现就读于<strong>重庆大学弘深学院</strong>计算机科学与技术专业。我的研究兴趣集中在<strong>数据压缩</strong>与<strong>大模型高效推理</strong>。
   </p>
 
   <dl class="profile-meta">
     <div class="profile-meta-row">
-      <dt>就读院校</dt>
-      <dd>重庆大学 · 中国重庆</dd>
+      <dt>教育背景</dt>
+      <dd>重庆大学 弘深学院 · 计算机科学与技术（2025 – 至今）</dd>
+    </div>
+    <div class="profile-meta-row">
+      <dt>研究方向</dt>
+      <dd>数据压缩 · 大模型高效推理</dd>
     </div>
     <div class="profile-meta-row">
       <dt>联系邮箱</dt>
@@ -60,19 +63,13 @@ title: 'About'
       <dt>相关链接</dt>
       <dd class="profile-links">
         <a href="https://github.com/xxxhm0524" target="_blank" rel="noopener noreferrer" data-fluid-surface>GitHub</a>
-        <span class="meta-sep" aria-hidden="true">/</span>
-        <a href="/rss.xml" target="_blank" rel="noopener noreferrer" data-fluid-surface>RSS</a>
-        <!-- 后续有需要时取消下方注释即可展示 OpenReview：
+        <!-- 后续有需要时取消下方注释即可展示 OpenReview 或 CV：
         <span class="meta-sep" aria-hidden="true">/</span>
         <a href="https://openreview.net/profile?id=~Tianyi_Zhang..." target="_blank" rel="noopener noreferrer" data-fluid-surface>OpenReview</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <a href="/cv.pdf" target="_blank" rel="noopener noreferrer" data-fluid-surface>简历 (CV)</a>
         -->
       </dd>
     </div>
-    <!-- 后续确定研究方向时取消下方注释即可展示：
-    <div class="profile-meta-row">
-      <dt>研究兴趣</dt>
-      <dd>机器学习、自然语言处理、……</dd>
-    </div>
-    -->
   </dl>
 </div>

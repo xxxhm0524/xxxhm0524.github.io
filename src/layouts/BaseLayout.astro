@@ -6,6 +6,7 @@ import FontManager from '@/components/ui/FontManager.astro'
 import LanguageManager from '@/components/ui/LanguageManager.astro'
 import FluidMotion from '@/components/ui/FluidMotion.astro'
 import CelestialThemeSwitch from '@/components/ui/CelestialThemeSwitch.astro'
+import FontSwitcher from '@/components/ui/FontSwitcher.astro'
 import TransitionWrapper from '@/components/layout/TransitionWrapper.astro'
 import type { LayoutProps } from '@/types'
 
@@ -47,6 +48,11 @@ const initialSize = themeConfig.typography.defaultSize
     `}
   >
     <FluidMotion />
+    {themeConfig.general.fontSwitcher && (
+      <div class="corner-font-dock">
+        <FontSwitcher />
+      </div>
+    )}
     {themeConfig.general.themeToggle && <CelestialThemeSwitch />}
     {fadeAnimation ? (
       <TransitionWrapper type={type} class="layout-wrapper">
@@ -82,5 +88,19 @@ const initialSize = themeConfig.typography.defaultSize
     flex-direction: column;
     flex: 1;
     min-height: 0;
+  }
+
+  .corner-font-dock {
+    position: fixed;
+    top: 1.55rem;
+    right: calc(clamp(1.25rem, 4.2vw, 3.25rem) + 4.35rem);
+    z-index: 85;
+  }
+
+  @media (max-width: 640px) {
+    .corner-font-dock {
+      top: 1.05rem;
+      right: calc(1rem + 3.45rem);
+    }
   }
 </style>

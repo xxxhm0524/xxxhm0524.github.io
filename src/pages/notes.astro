@@ -1,0 +1,51 @@
+---
+import IndexLayout from '@/layouts/IndexLayout.astro'
+import PostList from '@/components/widgets/PostList.astro'
+import { themeConfig } from '@/config'
+import { getSortedFilteredPosts } from '@/utils/draft'
+
+const posts = await getSortedFilteredPosts()
+---
+
+<IndexLayout
+  title={`Notes · ${themeConfig.site.title}`}
+  description={`Study notes and technical essays by ${themeConfig.site.author}.`}
+>
+  <section class="notes-page" aria-label="Notes" data-i18n-aria-en="Notes" data-i18n-aria-zh="随笔与笔记">
+    <header class="notes-header stagger-item" style="--stagger-delay: 45ms;">
+      <div data-lang-only="en">
+        <h1 class="notes-title">Notes</h1>
+        <p class="notes-desc">Study notes, reading reflections, and technical explorations.</p>
+      </div>
+      <div data-lang-only="zh">
+        <h1 class="notes-title">随笔与笔记</h1>
+        <p class="notes-desc">学习笔记、阅读摘录与技术探索。</p>
+      </div>
+    </header>
+    <PostList posts={posts} />
+  </section>
+</IndexLayout>
+
+<style>
+  .notes-header {
+    margin: 0.6rem 0 1.4rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .notes-title {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .notes-desc {
+    margin: 0;
+    font-size: var(--font-size-s);
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+</style>
