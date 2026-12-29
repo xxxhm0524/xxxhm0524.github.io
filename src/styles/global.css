@@ -1,0 +1,336 @@
+@import './fonts.css';
+@import './post.css';
+@import './celestial.css';
+
+:root {
+  /* Min Content Width */
+  --content-width: 38rem;
+
+  /* Curated Multi-Font Stacks (Latin + CJK with graceful native fallbacks) */
+  --sans:
+    'Inter', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --serif:
+    'Newsreader', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', Besley, Georgia, serif;
+  --kai:
+    'LXGW WenKai Screen', 'LXGW WenKai', 'Newsreader', 'Kaiti SC', 'STKaiti', 'KaiTi', 'BiauKai', Georgia, serif;
+  --mono:
+    'JetBrains Mono', 'Cascadia Code', 'SF Mono', SFMono-Regular, ui-monospace, 'Noto Sans SC', 'Microsoft YaHei',
+    monospace;
+
+  /* Active Typography Tokens (controlled by html[data-font] & html[data-font-size]) */
+  --font-body: var(--sans);
+  --font-heading: var(--sans);
+  --font-italic: var(--serif);
+
+  --font-size-xs: 0.75rem;
+  --font-size-s: 0.8125rem;
+  --font-size-m: 0.96875rem;
+  --font-size-l: 1.0625rem;
+
+  --body-leading: 1.85;
+  --body-tracking: -0.005em;
+
+  --font-weight-light: 350;
+  --font-weight-regular: 400;
+  --font-weight-bold: 550;
+
+  --spacing-s: -0.04em;
+  --spacing-m: -0.01em;
+
+  /* Light Mode Colors (Default — Quiet Gallery Paper) */
+  --bg: #ffffff;
+  --surface: #f8f8f7;
+  --surface-hover: #f2f2f0;
+  --text-primary: rgba(18, 18, 18, 0.88);
+  --text-secondary: rgba(18, 18, 18, 0.48);
+  --text-tertiary: rgba(18, 18, 18, 0.25);
+  --border: rgba(18, 18, 18, 0.09);
+  --border-strong: rgba(18, 18, 18, 0.16);
+  --selection: rgba(18, 18, 18, 0.08);
+  --code-bg: rgba(18, 18, 18, 0.038);
+  --mark: #f4f8c8;
+  --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.045);
+
+  /* Signature Fluid Ink & Ambient Tokens (Light) */
+  --ambient-glow: rgba(120, 108, 92, 0.045);
+  --flow-wash: rgba(24, 24, 24, 0.055);
+  --flow-wash-strong: rgba(24, 24, 24, 0.085);
+  --flow-ring: rgba(24, 24, 24, 0.16);
+  --flow-ring-soft: rgba(24, 24, 24, 0.09);
+  --flow-ring-strong: rgba(24, 24, 24, 0.24);
+  --surface-wave: rgba(24, 24, 24, 0.07);
+
+  /* Syntax Theme */
+  --astro-code-foreground: rgba(18, 18, 18, 0.86);
+  --astro-code-background: rgba(18, 18, 18, 0.028);
+  --astro-code-token-constant: rgba(18, 18, 18, 0.86);
+  --astro-code-token-string: rgba(18, 18, 18, 0.86);
+  --astro-code-token-comment: rgba(18, 18, 18, 0.36);
+  --astro-code-token-keyword: rgba(18, 18, 18, 0.56);
+  --astro-code-token-parameter: rgba(18, 18, 18, 0.86);
+  --astro-code-token-function: rgba(18, 18, 18, 0.86);
+  --astro-code-token-string-expression: rgba(18, 18, 18, 0.56);
+  --astro-code-token-punctuation: rgba(18, 18, 18, 0.52);
+  --astro-code-token-link: rgba(18, 18, 18, 0.56);
+}
+
+/* Font Family Presets */
+html[data-font='sans'] {
+  --font-body: var(--sans);
+  --font-heading: var(--sans);
+  --body-leading: 1.85;
+  --body-tracking: -0.005em;
+}
+
+html[data-font='serif'] {
+  --font-body: var(--serif);
+  --font-heading: var(--serif);
+  --body-leading: 1.92;
+  --body-tracking: 0.012em;
+}
+
+html[data-font='kai'] {
+  --font-body: var(--kai);
+  --font-heading: var(--kai);
+  --body-leading: 1.96;
+  --body-tracking: 0.02em;
+}
+
+html[data-font='mono'] {
+  --font-body: var(--mono);
+  --font-heading: var(--mono);
+  --body-leading: 1.82;
+  --body-tracking: -0.015em;
+}
+
+/* Font Size Presets */
+html[data-font-size='sm'] {
+  --font-size-m: 0.90625rem;
+}
+
+html[data-font-size='md'] {
+  --font-size-m: 0.96875rem;
+}
+
+html[data-font-size='lg'] {
+  --font-size-m: 1.0625rem;
+}
+
+/* Light Mode (Explicit) */
+html.light {
+  --bg: #ffffff;
+  --surface: #f8f8f7;
+  --surface-hover: #f2f2f0;
+  --text-primary: rgba(18, 18, 18, 0.88);
+  --text-secondary: rgba(18, 18, 18, 0.48);
+  --text-tertiary: rgba(18, 18, 18, 0.25);
+  --border: rgba(18, 18, 18, 0.09);
+  --border-strong: rgba(18, 18, 18, 0.16);
+  --selection: rgba(18, 18, 18, 0.08);
+  --code-bg: rgba(18, 18, 18, 0.038);
+  --mark: #f4f8c8;
+  --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.045);
+
+  /* Signature Fluid Ink & Ambient Tokens (Light) */
+  --ambient-glow: rgba(120, 108, 92, 0.045);
+  --flow-wash: rgba(24, 24, 24, 0.055);
+  --flow-wash-strong: rgba(24, 24, 24, 0.085);
+  --flow-ring: rgba(24, 24, 24, 0.16);
+  --flow-ring-soft: rgba(24, 24, 24, 0.09);
+  --flow-ring-strong: rgba(24, 24, 24, 0.24);
+  --surface-wave: rgba(24, 24, 24, 0.07);
+
+  --astro-code-foreground: rgba(18, 18, 18, 0.86);
+  --astro-code-background: rgba(18, 18, 18, 0.028);
+  --astro-code-token-constant: rgba(18, 18, 18, 0.86);
+  --astro-code-token-string: rgba(18, 18, 18, 0.86);
+  --astro-code-token-comment: rgba(18, 18, 18, 0.36);
+  --astro-code-token-keyword: rgba(18, 18, 18, 0.52);
+  --astro-code-token-parameter: rgba(18, 18, 18, 0.86);
+  --astro-code-token-function: rgba(18, 18, 18, 0.86);
+  --astro-code-token-string-expression: rgba(18, 18, 18, 0.56);
+  --astro-code-token-punctuation: rgba(18, 18, 18, 0.52);
+  --astro-code-token-link: rgba(18, 18, 18, 0.56);
+}
+
+/* Dark Mode (Explicit — Deep Warm Ink) */
+html.dark {
+  --bg: #181818;
+  --surface: #20201f;
+  --surface-hover: #272726;
+  --text-primary: rgba(255, 255, 255, 0.88);
+  --text-secondary: rgba(255, 255, 255, 0.46);
+  --text-tertiary: rgba(255, 255, 255, 0.24);
+  --border: rgba(255, 255, 255, 0.095);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --selection: rgba(255, 255, 255, 0.1);
+  --code-bg: rgba(255, 255, 255, 0.045);
+  --mark: #4d5432;
+  --shadow-soft: 0 10px 32px rgba(0, 0, 0, 0.32);
+
+  /* Signature Fluid Ink & Ambient Tokens (Dark) */
+  --ambient-glow: rgba(235, 224, 206, 0.055);
+  --flow-wash: rgba(255, 255, 255, 0.075);
+  --flow-wash-strong: rgba(255, 255, 255, 0.115);
+  --flow-ring: rgba(255, 255, 255, 0.2);
+  --flow-ring-soft: rgba(255, 255, 255, 0.1);
+  --flow-ring-strong: rgba(255, 255, 255, 0.3);
+  --surface-wave: rgba(255, 255, 255, 0.09);
+
+  --astro-code-foreground: rgba(255, 255, 255, 0.88);
+  --astro-code-background: rgba(255, 255, 255, 0.032);
+  --astro-code-token-constant: rgba(255, 255, 255, 0.88);
+  --astro-code-token-string: rgba(255, 255, 255, 0.88);
+  --astro-code-token-comment: rgba(255, 255, 255, 0.35);
+  --astro-code-token-keyword: rgba(255, 255, 255, 0.56);
+  --astro-code-token-parameter: rgba(255, 255, 255, 0.88);
+  --astro-code-token-function: rgba(255, 255, 255, 0.88);
+  --astro-code-token-string-expression: rgba(255, 255, 255, 0.56);
+  --astro-code-token-punctuation: rgba(255, 255, 255, 0.54);
+  --astro-code-token-link: rgba(255, 255, 255, 0.56);
+}
+
+html {
+  background-color: var(--bg);
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  font-feature-settings: 'ss03' 1;
+  font-size: var(--font-size-m);
+  line-height: var(--body-leading);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  letter-spacing: var(--body-tracking);
+  margin: 0 auto;
+  width: 100%;
+  overscroll-behavior-y: contain;
+  text-autospace: normal;
+  text-spacing-trim: space-first;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+body[data-centered='true'] {
+  padding: 5.5rem 1.5rem 2.25rem;
+}
+
+body[data-centered='false'] {
+  padding: 5.5rem 0 2.25rem;
+  margin: 0 1.5rem 0 8rem;
+}
+
+@media (max-width: 768px) {
+  body[data-centered='true'],
+  body[data-centered='false'] {
+    padding: 4rem 1.35rem 1.75rem;
+    margin: 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background-color: var(--selection);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 1.5px dashed var(--text-tertiary);
+  border-radius: 0.25rem;
+}
+
+body[data-width] {
+  max-width: var(--content-width);
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.date {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: var(--font-weight-light);
+  color: var(--text-secondary);
+  opacity: 0.82;
+  flex-shrink: 0;
+  letter-spacing: var(--spacing-s);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 0,
+    'cv01' 1,
+    'cv02' 1,
+    'calt' 1,
+    'ss03' 1,
+    'ordn' 1;
+}
+
+.date .month {
+  letter-spacing: var(--spacing-m);
+}
+
+.sr-only {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  position: absolute !important;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip: rect(1px 1px 1px 1px);
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Bilingual EN / ZH Visibility (Zero-flash CSS-first) */
+html:not([data-lang='zh']) [data-lang-only='zh'] {
+  display: none !important;
+}
+
+html[data-lang='zh'] [data-lang-only='en'] {
+  display: none !important;
+}
+
+html.lang-switching [data-lang-only] {
+  animation: langGlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes langGlideIn {
+  from {
+    opacity: 0.58;
+    translate: 0 3px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

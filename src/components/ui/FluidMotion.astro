@@ -1,0 +1,505 @@
+<!--
+  FluidMotion: Personal-signature kinetic system ("水墨流光 · Ink & Flow")
+  - Concentric ink-water click flow ripple
+  - Bounded surface liquid wave on interactive cards/buttons
+  - Subtle ambient cursor light aura on paper
+  - Gentle magnetic pull on header/action controls
+  - Scroll-choreographed editorial reveal for figures & sections
+-->
+<div class="ambient-aura" id="ambient-aura" aria-hidden="true"></div>
+<div class="fluid-ripple-layer" id="fluid-ripple-layer" aria-hidden="true"></div>
+
+<script is:inline>
+  ;(function () {
+    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // 1. Concentric Ink-Water Click Flow + Bounded Surface Wave
+    function spawnGlobalRipple(x, y, isInteractive) {
+      const layer = document.getElementById('fluid-ripple-layer')
+      if (!layer) return
+
+      const node = document.createElement('span')
+      node.className = isInteractive ? 'ink-ripple ink-ripple--accent' : 'ink-ripple'
+      node.style.left = `${x}px`
+      node.style.top = `${y}px`
+
+      const ring = document.createElement('span')
+      ring.className = 'ink-ripple-ring'
+      const wash = document.createElement('span')
+      wash.className = 'ink-ripple-wash'
+      const ring2 = document.createElement('span')
+      ring2.className = 'ink-ripple-ring-outer'
+
+      node.appendChild(wash)
+      node.appendChild(ring)
+      node.appendChild(ring2)
+      layer.appendChild(node)
+
+      const cleanup = () => {
+        if (node.parentNode) node.parentNode.removeChild(node)
+      }
+      ring2.addEventListener('animationend', cleanup, { once: true })
+      window.setTimeout(cleanup, 900)
+    }
+
+    function spawnSurfaceWave(surface, clientX, clientY) {
+      const rect = surface.getBoundingClientRect()
+      const maxDim = Math.max(rect.width, rect.height)
+      const diameter = Math.max(maxDim * 1.9, 120)
+      const relX = clientX - rect.left
+      const relY = clientY - rect.top
+
+      const wave = document.createElement('span')
+      wave.className = 'surface-fluid-wave'
+      wave.style.width = `${diameter}px`
+      wave.style.height = `${diameter}px`
+      wave.style.left = `${relX}px`
+      wave.style.top = `${relY}px`
+
+      surface.appendChild(wave)
+      const cleanup = () => {
+        if (wave.parentNode) wave.parentNode.removeChild(wave)
+      }
+      wave.addEventListener('animationend', cleanup, { once: true })
+      window.setTimeout(cleanup, 750)
+    }
+
+    // 2. Ambient Paper Light Aura (smooth lerp, desktop fine pointer only)
+    const auraState = {
+      active: false,
+      targetX: -400,
+      targetY: -400,
+      curX: -400,
+      curY: -400,
+      raf: null
+    }
+
+    function tickAura() {
+      auraState.raf = null
+      const aura = document.getElementById('ambient-aura')
+      if (!aura || !auraState.active) return
+
+      auraState.curX += (auraState.targetX - auraState.curX) * 0.11
+      auraState.curY += (auraState.targetY - auraState.curY) * 0.11
+      aura.style.transform = `translate3d(${auraState.curX - 240}px, ${auraState.curY - 240}px, 0)`
+
+      if (Math.abs(auraState.targetX - auraState.curX) > 0.35 || Math.abs(auraState.targetY - auraState.curY) > 0.35) {
+        auraState.raf = requestAnimationFrame(tickAura)
+      }
+    }
+
+    // 3. Magnetic Micro-Attraction on marked controls
+    function bindMagneticControls() {
+      if (prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+
+      document.querySelectorAll('[data-magnetic]').forEach((el) => {
+        if (el.dataset.magneticBound === 'true') return
+        el.dataset.magneticBound = 'true'
+
+        const strength = parseFloat(el.dataset.magneticStrength || '0.22')
+
+        el.addEventListener('pointermove', (e) => {
+          const rect = el.getBoundingClientRect()
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * strength
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * strength
+          el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`
+        })
+
+        el.addEventListener('pointerleave', () => {
+          el.style.transform = ''
+        })
+      })
+    }
+
+    // 4. Scroll-Choreographed Editorial Reveals
+    let revealObserver = null
+
+    function initEditorialReveals() {
+      if (revealObserver) {
+        revealObserver.disconnect()
+        revealObserver = null
+      }
+
+      const selectors = [
+        '.prose .ed-figure',
+        '.prose .ed-grid-wrap',
+        '.prose .ed-split',
+        '.prose .ed-callout',
+        '.prose .ed-epigraph',
+        '.prose figure.image-caption-wrapper',
+        '.comments-section'
+      ].join(', ')
+
+      const targets = Array.from(document.querySelectorAll(selectors))
+      if (!targets.length) return
+
+      if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+        targets.forEach((el) => el.classList.add('is-revealed'))
+        return
+      }
+
+      const vh = window.innerHeight || 800
+      targets.forEach((el) => {
+        const rect = el.getBoundingClientRect()
+        if (rect.top < vh * 0.92) {
+          el.classList.add('is-revealed')
+        } else {
+          el.classList.add('reveal-ready')
+        }
+      })
+
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed')
+              entry.target.classList.remove('reveal-ready')
+              revealObserver?.unobserve(entry.target)
+            }
+          })
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+      )
+
+      targets.forEach((el) => {
+        if (el.classList.contains('reveal-ready')) {
+          revealObserver.observe(el)
+        }
+      })
+    }
+
+    // 5. Font Switch Soft Editorial Settle
+    function handleFontChange() {
+      if (prefersReducedMotion()) return
+      const target = document.querySelector('main')
+      if (!target) return
+      target.classList.remove('font-flow-settle')
+      void target.offsetWidth
+      target.classList.add('font-flow-settle')
+      window.setTimeout(() => target.classList.remove('font-flow-settle'), 360)
+    }
+
+    function bindGlobalEvents() {
+      if (window.__fluidMotionBound) return
+      window.__fluidMotionBound = true
+
+      document.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (prefersReducedMotion()) return
+          if (e.button !== 0 && e.pointerType === 'mouse') return
+
+          const target = e.target
+          if (!(target instanceof Element)) return
+
+          // Avoid distracting ripples when typing inside inputs/textareas
+          if (target.closest('input, textarea, select')) return
+
+          const interactive = target.closest('a, button, summary, [data-fluid-surface]')
+          spawnGlobalRipple(e.clientX, e.clientY, Boolean(interactive))
+
+          const fluidSurface = target.closest('[data-fluid-surface]')
+          if (fluidSurface) {
+            spawnSurfaceWave(fluidSurface, e.clientX, e.clientY)
+          }
+        },
+        { passive: true }
+      )
+
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.addEventListener(
+          'pointermove',
+          (e) => {
+            if (prefersReducedMotion()) return
+            const aura = document.getElementById('ambient-aura')
+            if (!aura) return
+            if (!auraState.active) {
+              auraState.active = true
+              auraState.curX = e.clientX
+              auraState.curY = e.clientY
+              aura.classList.add('visible')
+            }
+            auraState.targetX = e.clientX
+            auraState.targetY = e.clientY
+            if (!auraState.raf) {
+              auraState.raf = requestAnimationFrame(tickAura)
+            }
+          },
+          { passive: true }
+        )
+
+        document.addEventListener('mouseleave', () => {
+          const aura = document.getElementById('ambient-aura')
+          if (aura) aura.classList.remove('visible')
+          auraState.active = false
+        })
+      }
+
+      document.addEventListener('fontchange', handleFontChange)
+      document.addEventListener('astro:page-load', () => {
+        bindMagneticControls()
+        initEditorialReveals()
+      })
+    }
+
+    bindGlobalEvents()
+    if (document.readyState !== 'loading') {
+      bindMagneticControls()
+      initEditorialReveals()
+    } else {
+      document.addEventListener(
+        'DOMContentLoaded',
+        () => {
+          bindMagneticControls()
+          initEditorialReveals()
+        },
+        { once: true }
+      )
+    }
+  })()
+</script>
+
+<style is:global>
+  /* Ambient Warm Light Aura */
+  .ambient-aura {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 480px;
+    height: 480px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: radial-gradient(
+      circle,
+      var(--ambient-glow) 0%,
+      color-mix(in srgb, var(--ambient-glow) 35%, transparent) 38%,
+      transparent 70%
+    );
+    transition: opacity 0.6s ease-out;
+    will-change: transform, opacity;
+  }
+
+  .ambient-aura.visible {
+    opacity: 1;
+  }
+
+  /* Global Click Flow Ripple Layer */
+  .fluid-ripple-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    overflow: hidden;
+  }
+
+  .ink-ripple {
+    position: fixed;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+
+  .ink-ripple-wash {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--flow-wash) 0%, transparent 72%);
+    transform: translate(-50%, -50%) scale(0.15);
+    animation: inkWashFlow 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .ink-ripple--accent .ink-ripple-wash {
+    width: 84px;
+    height: 84px;
+    background: radial-gradient(circle, var(--flow-wash-strong) 0%, transparent 72%);
+  }
+
+  .ink-ripple-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 1px solid var(--flow-ring);
+    transform: translate(-50%, -50%) scale(0.12);
+    animation: inkRingFlow 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .ink-ripple-ring-outer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    border: 1px solid var(--flow-ring-soft);
+    transform: translate(-50%, -50%) scale(0.18);
+    animation: inkRingOuterFlow 780ms cubic-bezier(0.16, 1, 0.3, 1) 45ms forwards;
+    opacity: 0;
+  }
+
+  .ink-ripple--accent .ink-ripple-ring {
+    width: 72px;
+    height: 72px;
+    border-color: var(--flow-ring-strong);
+  }
+
+  .ink-ripple--accent .ink-ripple-ring-outer {
+    width: 112px;
+    height: 112px;
+  }
+
+  @keyframes inkWashFlow {
+    0% {
+      opacity: 0.9;
+      transform: translate(-50%, -50%) scale(0.15);
+    }
+    45% {
+      opacity: 0.55;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+  }
+
+  @keyframes inkRingFlow {
+    0% {
+      opacity: 0.72;
+      transform: translate(-50%, -50%) scale(0.12);
+    }
+    60% {
+      opacity: 0.28;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+  }
+
+  @keyframes inkRingOuterFlow {
+    0% {
+      opacity: 0.42;
+      transform: translate(-50%, -50%) scale(0.18);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+  }
+
+  /* Contained Surface Liquid Flow */
+  [data-fluid-surface] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .surface-fluid-wave {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, var(--surface-wave) 0%, transparent 68%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: surfaceFluidWave 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 0;
+  }
+
+  @keyframes surfaceFluidWave {
+    0% {
+      opacity: 0.85;
+      transform: translate(-50%, -50%) scale(0.05);
+    }
+    55% {
+      opacity: 0.4;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  /* Magnetic Smooth Release */
+  [data-magnetic] {
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease-out,
+      color 0.2s ease-out,
+      background-color 0.2s ease-out;
+    will-change: transform;
+  }
+
+  /* Editorial Scroll Reveal (uses independent translate/scale so transform: translateX(-50%) on wide figures stays centered) */
+  .reveal-ready {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.99;
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .is-revealed {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Font Switch Soft Settle */
+  .font-flow-settle {
+    animation: fontFlowSettle 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes fontFlowSettle {
+    0% {
+      opacity: 0.72;
+      filter: blur(1.2px);
+      transform: translateY(2px);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+
+  /* Home Staggered Entry */
+  .stagger-item {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: editorialStaggerIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--stagger-delay, 0ms);
+  }
+
+  @keyframes editorialStaggerIn {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-aura,
+    .fluid-ripple-layer {
+      display: none !important;
+    }
+
+    .reveal-ready,
+    .stagger-item {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+  }
+</style>

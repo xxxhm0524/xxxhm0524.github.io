@@ -1,0 +1,57 @@
+---
+interface Props {
+  author?: string
+  source?: string
+  font?: 'serif' | 'kai'
+}
+
+const { author, source, font = 'kai' } = Astro.props
+---
+
+<blockquote class={`ed-epigraph ed-epigraph-${font}`}>
+  <div class="ed-epigraph-text">
+    <slot />
+  </div>
+  {(author || source) && (
+    <footer class="ed-epigraph-footer">
+      — {author}
+      {source && <cite>《{source}》</cite>}
+    </footer>
+  )}
+</blockquote>
+
+<style>
+  .ed-epigraph {
+    border-left: none !important;
+    padding: 0.25rem 0 0.25rem 1.5rem !important;
+    margin: 0 0 2.25rem auto !important;
+    max-width: 88%;
+    color: var(--text-secondary);
+    text-align: right !important;
+  }
+
+  .ed-epigraph-serif {
+    font-family: var(--serif);
+  }
+
+  .ed-epigraph-kai {
+    font-family: var(--kai);
+  }
+
+  .ed-epigraph-text :global(p) {
+    margin: 0.25em 0;
+    line-height: 1.85;
+  }
+
+  .ed-epigraph-footer {
+    margin-top: 0.55rem;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    opacity: 0.82;
+  }
+
+  .ed-epigraph-footer cite {
+    font-style: normal;
+  }
+</style>

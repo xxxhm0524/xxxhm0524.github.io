@@ -1,0 +1,173 @@
+---
+interface Props {
+  src: string
+  alt: string
+  caption?: string
+  credit?: string
+  size?: 'compact' | 'normal' | 'wide' | 'full'
+  frame?: 'none' | 'hairline' | 'gallery'
+  align?: 'center' | 'left'
+  rounded?: boolean
+}
+
+const {
+  src,
+  alt,
+  caption,
+  credit,
+  size = 'normal',
+  frame = 'hairline',
+  align = 'center',
+  rounded = true
+} = Astro.props
+---
+
+<figure class={`ed-figure ed-size-${size} ed-frame-${frame} ed-align-${align}`}>
+  <div class={`ed-media-box ${rounded ? 'is-rounded' : ''}`} data-fluid-surface>
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      data-preview="true"
+      data-caption={caption || alt}
+    />
+  </div>
+  {(caption || credit) && (
+    <figcaption class="ed-caption">
+      {caption && <span class="ed-caption-text">{caption}</span>}
+      {credit && <span class="ed-caption-credit">{credit}</span>}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .ed-figure {
+    margin: 2.35rem 0;
+    text-align: center;
+  }
+
+  .ed-figure.ed-size-compact {
+    max-width: 78%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .ed-figure.ed-size-wide {
+    width: min(46rem, calc(100vw - 2.7rem));
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .ed-figure.ed-size-full {
+    width: min(58rem, calc(100vw - 2.7rem));
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .ed-media-box {
+    position: relative;
+    overflow: hidden;
+    line-height: 0;
+    transition:
+      border-color 0.28s ease-out,
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ed-media-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 28%,
+      rgba(255, 255, 255, 0.16) 50%,
+      transparent 72%
+    );
+    transform: translateX(-115%);
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
+  }
+
+  .ed-media-box:hover::after {
+    transform: translateX(115%);
+  }
+
+  .ed-media-box:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .ed-media-box:active {
+    transform: scale(0.994);
+  }
+
+  .ed-media-box.is-rounded {
+    border-radius: 8px;
+  }
+
+  .ed-frame-hairline .ed-media-box {
+    border: 1px solid var(--border);
+  }
+
+  .ed-frame-gallery .ed-media-box {
+    padding: clamp(0.65rem, 2vw, 1.25rem);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .ed-frame-gallery .ed-media-box img {
+    border-radius: 4px;
+  }
+
+  .ed-figure img {
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    border-radius: 0;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ed-media-box:hover img {
+    transform: scale(1.008);
+  }
+
+  .ed-caption {
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .ed-align-left .ed-caption {
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .ed-caption-credit {
+    opacity: 0.72;
+    font-style: italic;
+    font-family: var(--serif);
+  }
+
+  @media (max-width: 768px) {
+    .ed-figure.ed-size-compact {
+      max-width: 100%;
+    }
+
+    .ed-figure.ed-size-wide,
+    .ed-figure.ed-size-full {
+      width: 100%;
+      margin-left: 0;
+      transform: none;
+    }
+  }
+</style>

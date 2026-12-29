@@ -1,0 +1,97 @@
+---
+title: '关于留白、字体与阅读的秩序'
+pubDate: '2026-12-26'
+summary: '一篇展示宽幅插图、双栏画廊、图文并排、多字体混排与灯箱预览的示例随笔。'
+tags: ['随笔', '排版']
+font: 'serif'
+---
+
+import Figure from '@/components/editorial/Figure.astro'
+import ImageGrid from '@/components/editorial/ImageGrid.astro'
+import MediaSplit from '@/components/editorial/MediaSplit.astro'
+import Font from '@/components/editorial/Font.astro'
+import Callout from '@/components/editorial/Callout.astro'
+import Epigraph from '@/components/editorial/Epigraph.astro'
+
+<Epigraph author="原研哉" source="白" font="kai">
+  白不是色彩，而是一种感受空白、倾听安静的容器。
+</Epigraph>
+
+每次打开一个个人博客，最先决定我们愿不愿意留下来读完的，往往不是炫目的动效，而是**文字落在页面上的呼吸感**。合适的行长、克制的对比度、恰到好处的段间距，会让屏幕重新找回一点接近纸页的温度。
+
+这篇文章默认以「书卷衬线」打开；你也可以随时点击右上角的 `Aa` 面板，在**现代无衬、书卷衬线、人文楷韵、等宽手记**四种字体之间自由切换，并微调阅读字号。
+
+<Figure
+  src="/images/editorial/morning-desk.jpg"
+  alt="晨光斜照在浅木色书桌上的空白亚麻笔记本、钢笔与陶杯"
+  caption="图 1 · 破格宽幅画廊装裱（size='wide' frame='gallery'）：清晨的窗格光影落在桌面"
+  credit="Editorial Still Life"
+  size="wide"
+  frame="gallery"
+/>
+
+## 图像应当有自己的节奏
+
+在长文阅读中，插图并非简单地塞进正文流。当一张横向摄影承载了情绪与场景，适当让它微微突破正文栏宽（`wide`），能为视线带来停顿与舒展；而当两张画面彼此呼应时，**双栏并置**比上下堆叠更能传达对照关系。
+
+<ImageGrid
+  cols={2}
+  size="wide"
+  ratio="4/3"
+  frame="hairline"
+  caption="图 2 · 双栏并置画廊（点击任意一张图片即可进入灯箱缩放，并支持键盘 ← / → 切换）"
+  images={[
+    {
+      src: '/images/editorial/afternoon-light.jpg',
+      alt: '午后光线穿过细长建筑窗洞在浅灰墙面留下的几何明暗',
+      caption: '建筑与几何光影'
+    },
+    {
+      src: '/images/editorial/olive-vessel.jpg',
+      alt: '素陶花瓶中的一枝干燥橄榄叶与墙面柔和投影',
+      caption: '器物与静物投影'
+    }
+  ]}
+/>
+
+## 图文并排与局部字体变化
+
+有时候，一段简短的观察更适合静静地倚在图像一侧，就像翻开一本精致的画册或独立杂志的内页。
+
+<MediaSplit
+  src="/images/editorial/olive-vessel.jpg"
+  alt="素陶花瓶与橄榄枝的静物细部"
+  caption="素陶与灰泥墙面的细微肌理"
+  position="left"
+  ratio="2:3"
+  frame="gallery"
+>
+  <p>
+    当画面占据左侧约四成宽度、文字占据右侧六成时，目光会在器物轮廓与语句节奏之间自然来回。在移动端窄屏下，它会自动转为上下排布，不产生任何拥挤感。
+  </p>
+  <p>
+    而在文字内部，我们也能局部调用不同字体来区隔语境——例如用一段<Font family="kai">人文楷韵来抄录诗句或手记</Font>，用<Font family="mono">等宽字体标记器物编号 No. 042</Font>，或用<Font family="serif">衬线体强调思辨摘录</Font>。
+  </p>
+</MediaSplit>
+
+<Callout type="quote" title="关于多字体混排">
+  <Font family="kai" as="p" size="lg">
+    “日影渐斜，纸上微温；文字不必喧哗，自能长久留存。”
+  </Font>
+</Callout>
+
+## 克制的细节清单
+
+精细感通常藏在不被立刻察觉的地方[^1]：
+
+- **中英文自动留隙**：借助现代 CSS `text-autospace` 与精心校准的字重对比，混排不必手工敲空格。
+- **数字等宽对齐**：首页文章列表与正文日期均启用 `tabular-nums`，时间轴如尺规般整齐。
+- **静默辅助工具**：宽屏左侧浮现极简目录，顶部有一条几乎无感的阅读进度细线，底部平滑衔接评论区。
+
+> 好的个人网站，像一间光线干净的书房——东西不多，但每一件都放在顺手的位置。
+
+---
+
+欢迎在下方评论区留下一句话，测试交互体验；或者切换至右上角的明暗主题，看看夜色下的阅读质感。
+
+[^1]: 你可以在任意 Markdown 文章中使用标准脚注语法 `[^1]`，点击编号即可平滑跳转并轻微高亮对应条目。

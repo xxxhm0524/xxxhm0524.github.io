@@ -1,0 +1,72 @@
+---
+interface Props {
+  type?: 'note' | 'tip' | 'quote' | 'caution'
+  title?: string
+}
+
+const { type = 'note', title } = Astro.props
+
+const defaultTitles: Record<string, string> = {
+  note: '注记',
+  tip: '提示',
+  quote: '摘录',
+  caution: '留意'
+}
+
+const label = title ?? defaultTitles[type]
+---
+
+<aside class={`ed-callout ed-callout-${type}`}>
+  {label && <div class="ed-callout-title">{label}</div>}
+  <div class="ed-callout-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .ed-callout {
+    margin: 1.85rem 0;
+    padding: 1rem 1.2rem;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .ed-callout-quote {
+    border-left: 2px solid var(--border-strong);
+    border-radius: 0 9px 9px 0;
+    font-family: var(--serif);
+  }
+
+  .ed-callout-caution {
+    border-color: var(--border-strong);
+  }
+
+  .ed-callout-title {
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    font-weight: 560;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    margin-bottom: 0.45rem;
+  }
+
+  .ed-callout-body {
+    font-size: var(--font-size-s);
+    line-height: 1.78;
+    color: var(--text-primary);
+  }
+
+  .ed-callout-body :global(p) {
+    font-size: var(--font-size-s);
+    margin: 0.5em 0;
+  }
+
+  .ed-callout-body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .ed-callout-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

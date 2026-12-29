@@ -1,0 +1,44 @@
+---
+import { themeConfig } from '@/config'
+import IndexLayout from '@/layouts/IndexLayout.astro'
+---
+
+<IndexLayout title={`404 · ${themeConfig.site.title}`} description="页面未找到">
+  <section class="error-container">
+    <p class="error-code date">404</p>
+    <p class="error-message" data-lang-only="en">This page is still blank — nothing was found here.</p>
+    <p class="error-message" data-lang-only="zh">这页留白太久，暂时找不到对应内容。</p>
+    <a href="/" class="error-back">
+      <span data-lang-only="en">Back to home</span>
+      <span data-lang-only="zh">返回首页</span>
+    </a>
+  </section>
+</IndexLayout>
+
+<style>
+  .error-container {
+    margin: 4rem 0;
+  }
+
+  .error-code {
+    font-size: var(--font-size-s);
+    margin-bottom: 0.5rem;
+  }
+
+  .error-message {
+    color: var(--text-secondary);
+    margin: 0 0 1.25rem;
+  }
+
+  .error-back {
+    font-size: var(--font-size-s);
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--text-tertiary);
+  }
+
+  .error-back:hover {
+    text-decoration-color: var(--text-primary);
+  }
+</style>

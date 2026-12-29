@@ -1,0 +1,105 @@
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  data-magnetic
+  data-magnetic-strength="0.24"
+  aria-label="切换明暗主题"
+  title="切换明暗主题（流光扩散）"
+>
+  <svg
+    class="theme-icon"
+    width="14"
+    height="14"
+    viewBox="0 0 12 12"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <g>
+      <rect width="12" height="12" fill="none"></rect>
+      <path
+        d="M6 0.5C9.03757 0.5 11.5 2.96243 11.5 6C11.5 9.03757 9.03757 11.5 6 11.5C2.96243 11.5 0.5 9.03757 0.5 6C0.5 2.96243 2.96243 0.5 6 0.5ZM6 1.84961C3.70802 1.84961 1.84961 3.70802 1.84961 6C1.84961 8.29198 3.70802 10.1504 6 10.1504V1.84961Z"
+        fill="currentColor"
+      ></path>
+    </g>
+  </svg>
+</button>
+
+<script is:inline>
+  function bindThemeToggles() {
+    if (!window.ThemeManager) return
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      if (btn.dataset.themeBound) return
+      btn.dataset.themeBound = 'true'
+
+      btn.addEventListener('click', function (e) {
+        e.preventDefault()
+        e.stopPropagation()
+
+        const rect = btn.getBoundingClientRect()
+        const origin = {
+          x: e.clientX || rect.left + rect.width / 2,
+          y: e.clientY || rect.top + rect.height / 2
+        }
+
+        window.ThemeManager.toggle(origin)
+      })
+    })
+  }
+
+  document.addEventListener('DOMContentLoaded', bindThemeToggles)
+  document.addEventListener('astro:page-load', bindThemeToggles)
+  if (document.readyState !== 'loading') {
+    bindThemeToggles()
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    background: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 7px;
+    color: var(--text-primary);
+    opacity: 0.48;
+    transition:
+      opacity 0.2s ease-out,
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    padding: 0;
+    position: relative;
+  }
+
+  .theme-toggle:hover {
+    opacity: 1;
+    background-color: var(--surface);
+    border-color: var(--border);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.92);
+  }
+
+  .theme-icon {
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(html.dark) .theme-icon {
+    transform: rotate(180deg);
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .theme-toggle:hover {
+      opacity: 0.6;
+      background-color: transparent;
+      border-color: transparent;
+    }
+  }
+</style>

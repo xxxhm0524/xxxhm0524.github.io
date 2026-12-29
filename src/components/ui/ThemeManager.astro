@@ -1,0 +1,232 @@
+<!--
+  Critical theme setup + Silky Full-Viewport Circular Fluid Theme Reveal (View Transitions API)
+-->
+<style is:inline>
+  :root {
+    --bg: #ffffff;
+  }
+
+  html.dark {
+    --bg: #181818;
+  }
+
+  html {
+    background-color: var(--bg);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+</style>
+
+<script is:inline>
+  ;(function () {
+    if (window.ThemeManager && window.ThemeManager.initialized) {
+      return
+    }
+
+    const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
+
+    function getAppliedTheme() {
+      return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+    }
+
+    // Injects valid bare ::view-transition-* overrides so Chromium's 250ms default crossfade
+    // never cuts off our circular clip-path wave halfway through the screen.
+    function mountThemeTransitionStyle() {
+      let style = document.getElementById('theme-vt-override')
+      if (!style) {
+        style = document.createElement('style')
+        style.id = 'theme-vt-override'
+        style.textContent = `
+          ::view-transition-group(root),
+          ::view-transition-old(root),
+          ::view-transition-new(root) {
+            animation: none !important;
+            mix-blend-mode: normal !important;
+          }
+          ::view-transition-image-pair(root) {
+            isolation: auto !important;
+          }
+          ::view-transition-old(root) {
+            z-index: 1 !important;
+            opacity: 1 !important;
+          }
+          ::view-transition-new(root) {
+            z-index: 9999 !important;
+            opacity: 1 !important;
+          }
+        `
+        document.head.appendChild(style)
+      }
+      return style
+    }
+
+    function unmountThemeTransitionStyle() {
+      const style = document.getElementById('theme-vt-override')
+      if (style && style.parentNode) {
+        style.parentNode.removeChild(style)
+      }
+    }
+
+    window.ThemeManager = {
+      STORAGE_KEY: 'chiri-theme',
+      initialized: false,
+
+      getSystemTheme() {
+        return systemThemeQuery.matches ? 'dark' : 'light'
+      },
+
+      getStoredTheme() {
+        try {
+          return localStorage.getItem(this.STORAGE_KEY)
+        } catch {
+          return null
+        }
+      },
+
+      setStoredTheme(theme) {
+        try {
+          if (theme === 'system') {
+            localStorage.removeItem(this.STORAGE_KEY)
+          } else {
+            localStorage.setItem(this.STORAGE_KEY, theme)
+          }
+        } catch (e) {
+          console.warn('Failed to store theme preference:', e)
+        }
+      },
+
+      getEffectiveTheme() {
+        const stored = this.getStoredTheme()
+        return stored || this.getSystemTheme()
+      },
+
+      isUsingSystemTheme() {
+        return this.getStoredTheme() === null
+      },
+
+      applyTheme(theme) {
+        document.documentElement.classList.remove('light', 'dark')
+        document.documentElement.classList.add(theme)
+
+        const isSystemTheme = this.isUsingSystemTheme()
+
+        document.dispatchEvent(
+          new CustomEvent('themechange', {
+            detail: {
+              theme,
+              isUserChoice: !isSystemTheme,
+              isSystemTheme
+            }
+          })
+        )
+      },
+
+      toggle(origin) {
+        const currentTheme = this.getEffectiveTheme()
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark'
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const canAnimate = typeof document.startViewTransition === 'function' && !reduceMotion
+
+        if (!canAnimate) {
+          this.setStoredTheme(newTheme)
+          this.applyTheme(newTheme)
+          return
+        }
+
+        const vw = Math.max(window.innerWidth, document.documentElement.clientWidth)
+        const vh = Math.max(window.innerHeight, document.documentElement.clientHeight)
+        const x = typeof origin?.x === 'number' ? origin.x : vw - 48
+        const y = typeof origin?.y === 'number' ? origin.y : 48
+
+        // Use percentage units in clip-path: circle() so the wave origin and end radius remain
+        // 100% exact under Windows/macOS HiDPI display scaling (e.g. 125% / 150% / 200% DPR).
+        const xPct = ((x / vw) * 100).toFixed(3)
+        const yPct = ((y / vh) * 100).toFixed(3)
+        const refLen = Math.hypot(vw, vh) / Math.SQRT2
+        const maxDist = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y))
+        const endRadiusPct = Math.ceil((maxDist / refLen) * 100 * 1.06)
+
+        mountThemeTransitionStyle()
+        document.documentElement.classList.add('theme-transitioning')
+
+        const transition = document.startViewTransition(() => {
+          this.setStoredTheme(newTheme)
+          this.applyTheme(newTheme)
+        })
+
+        let animPromise = Promise.resolve()
+
+        transition.ready
+          .then(() => {
+            const anim = document.documentElement.animate(
+              {
+                clipPath: [`circle(0% at ${xPct}% ${yPct}%)`, `circle(${endRadiusPct}% at ${xPct}% ${yPct}%)`]
+              },
+              {
+                duration: 760,
+                easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)',
+                fill: 'both',
+                pseudoElement: '::view-transition-new(root)'
+              }
+            )
+            animPromise = anim.finished.catch(() => {})
+          })
+          .catch(() => {})
+
+        transition.finished
+          .finally(() => {
+            animPromise.finally(() => {
+              document.documentElement.classList.remove('theme-transitioning')
+              unmountThemeTransitionStyle()
+            })
+          })
+          .catch(() => {})
+      },
+
+      init() {
+        if (this.initialized) return
+
+        this.applyTheme(this.getEffectiveTheme())
+
+        systemThemeQuery.addEventListener('change', (e) => {
+          const newSystemTheme = e.matches ? 'dark' : 'light'
+          this.setStoredTheme(newSystemTheme)
+          this.applyTheme(newSystemTheme)
+        })
+
+        this.initialized = true
+      }
+    }
+
+    window.ThemeManager.init()
+
+    const applyTheme = () => {
+      if (window.ThemeManager) {
+        const theme = window.ThemeManager.getEffectiveTheme()
+        window.ThemeManager.applyTheme(theme)
+      }
+    }
+
+    document.addEventListener('astro:before-preparation', applyTheme)
+
+    const applyThemeAfterNavigation = () => {
+      if (window.ThemeManager) {
+        const currentTheme = window.ThemeManager.getEffectiveTheme()
+        const appliedTheme = getAppliedTheme()
+
+        if (currentTheme !== appliedTheme) {
+          requestAnimationFrame(() => {
+            window.ThemeManager.applyTheme(currentTheme)
+          })
+        }
+      }
+    }
+
+    document.addEventListener('astro:after-swap', applyThemeAfterNavigation)
+    document.addEventListener('astro:page-load', applyThemeAfterNavigation)
+  })()
+</script>

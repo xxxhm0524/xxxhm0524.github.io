@@ -1,0 +1,134 @@
+---
+import { themeConfig } from '@/config'
+
+const rawLang = (themeConfig.site.language || 'en').toLowerCase()
+const defaultLang = rawLang.startsWith('zh') ? 'zh' : 'en'
+---
+
+<script is:inline define:vars={{ defaultLang }}>
+  ;(function () {
+    if (window.LanguageManager && window.LanguageManager.initialized) {
+      window.LanguageManager.sync()
+      return
+    }
+
+    const VALID_LANGS = ['en', 'zh']
+
+    function syncI18nAttributes(lang, root) {
+      const scope = root || document
+      scope.querySelectorAll('[data-i18n-title-en]').forEach((el) => {
+        const next = el.getAttribute(lang === 'zh' ? 'data-i18n-title-zh' : 'data-i18n-title-en')
+        if (next !== null) el.setAttribute('title', next)
+      })
+      scope.querySelectorAll('[data-i18n-aria-en]').forEach((el) => {
+        const next = el.getAttribute(lang === 'zh' ? 'data-i18n-aria-zh' : 'data-i18n-aria-en')
+        if (next !== null) el.setAttribute('aria-label', next)
+      })
+      scope.querySelectorAll('[data-i18n-placeholder-en]').forEach((el) => {
+        const next = el.getAttribute(lang === 'zh' ? 'data-i18n-placeholder-zh' : 'data-i18n-placeholder-en')
+        if (next !== null) el.setAttribute('placeholder', next)
+      })
+      scope.querySelectorAll('[data-i18n-text-en]').forEach((el) => {
+        const next = el.getAttribute(lang === 'zh' ? 'data-i18n-text-zh' : 'data-i18n-text-en')
+        if (next !== null) el.setAttribute('data-text', next)
+      })
+    }
+
+    let switchTimer = null
+
+    window.LanguageManager = {
+      LANG_KEY: 'blog-lang-preference',
+      DEFAULT_LANG: VALID_LANGS.includes(defaultLang) ? defaultLang : 'en',
+      initialized: false,
+
+      getStoredLang() {
+        try {
+          const val = localStorage.getItem(this.LANG_KEY)
+          return val && VALID_LANGS.includes(val) ? val : null
+        } catch {
+          return null
+        }
+      },
+
+      setStoredLang(lang) {
+        try {
+          if (VALID_LANGS.includes(lang)) {
+            localStorage.setItem(this.LANG_KEY, lang)
+          }
+        } catch (e) {
+          console.warn('Failed to store language preference:', e)
+        }
+      },
+
+      getLang() {
+        return this.getStoredLang() || this.DEFAULT_LANG
+      },
+
+      apply(lang, animate) {
+        const next = VALID_LANGS.includes(lang) ? lang : this.DEFAULT_LANG
+        const html = document.documentElement
+        const prev = html.dataset.lang
+
+        if (animate && prev && prev !== next) {
+          html.classList.remove('lang-switching')
+          void html.offsetWidth
+          html.classList.add('lang-switching')
+          if (switchTimer) window.clearTimeout(switchTimer)
+          switchTimer = window.setTimeout(() => {
+            html.classList.remove('lang-switching')
+          }, 320)
+        }
+
+        html.dataset.lang = next
+        html.lang = next === 'zh' ? 'zh-CN' : 'en'
+        syncI18nAttributes(next, document)
+
+        document.dispatchEvent(
+          new CustomEvent('langchange', {
+            detail: { lang: next }
+          })
+        )
+      },
+
+      setLang(lang) {
+        if (!VALID_LANGS.includes(lang)) return
+        const current = this.getLang()
+        this.setStoredLang(lang)
+        this.apply(lang, current !== lang)
+      },
+
+      toggle() {
+        this.setLang(this.getLang() === 'zh' ? 'en' : 'zh')
+      },
+
+      sync() {
+        this.apply(this.getLang(), false)
+      },
+
+      init() {
+        if (this.initialized) return
+        this.sync()
+        this.initialized = true
+      }
+    }
+
+    window.LanguageManager.init()
+
+    document.addEventListener('astro:before-swap', (e) => {
+      if (!window.LanguageManager || !e.newDocument) return
+      const lang = window.LanguageManager.getLang()
+      e.newDocument.documentElement.dataset.lang = lang
+      e.newDocument.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+    })
+
+    const syncLang = () => {
+      if (window.LanguageManager) {
+        window.LanguageManager.sync()
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', syncLang)
+    document.addEventListener('astro:after-swap', syncLang)
+    document.addEventListener('astro:page-load', syncLang)
+  })()
+</script>

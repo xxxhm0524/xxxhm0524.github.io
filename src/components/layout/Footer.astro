@@ -1,0 +1,83 @@
+---
+import { themeConfig } from '@/config'
+const today = new Date()
+---
+
+<footer>
+  <div class="footer-content">
+    <div class="copyright">
+      <span class="date">
+        &copy; {today.getFullYear()}
+      </span>
+      <span class="author-name">
+        <span data-lang-only="en">{themeConfig.site.author}</span>
+        <span data-lang-only="zh">张天逸</span>
+      </span>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/xxxhm0524" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <span class="dot" aria-hidden="true">·</span>
+      <a href="/rss.xml" target="_blank" rel="noopener noreferrer">RSS</a>
+      <span class="dot" aria-hidden="true">·</span>
+      <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+      <span class="dot" aria-hidden="true">·</span>
+      <a href="https://github.com/the3ash/astro-chiri" target="_blank" rel="noopener noreferrer">Chiri</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-light);
+    line-height: 1.75;
+    color: var(--text-secondary);
+    opacity: 0.8;
+    margin-top: 4rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    width: 100%;
+  }
+
+  .copyright {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  .copyright .date {
+    opacity: 1;
+  }
+
+  .footer-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+
+  .dot {
+    opacity: 0.45;
+  }
+
+  footer a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease-out;
+  }
+
+  footer a:hover {
+    color: var(--text-primary);
+  }
+</style>

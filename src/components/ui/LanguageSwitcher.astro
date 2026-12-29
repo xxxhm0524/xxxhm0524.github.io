@@ -1,0 +1,160 @@
+<div
+  class="lang-switcher"
+  data-lang-switcher
+  data-magnetic
+  data-magnetic-strength="0.14"
+  role="group"
+  aria-label="Language switch"
+  data-i18n-aria-en="Switch language"
+  data-i18n-aria-zh="切换中英文"
+>
+  <span class="lang-slider" data-lang-slider aria-hidden="true"></span>
+  <button
+    type="button"
+    class="lang-btn"
+    data-lang-option="en"
+    data-fluid-surface
+    aria-pressed="true"
+    title="English"
+  >
+    EN
+  </button>
+  <button
+    type="button"
+    class="lang-btn"
+    data-lang-option="zh"
+    data-fluid-surface
+    aria-pressed="false"
+    title="中文"
+  >
+    中
+  </button>
+</div>
+
+<script is:inline>
+  ;(function () {
+    function initLangSwitchers() {
+      const switchers = document.querySelectorAll('[data-lang-switcher]')
+      if (!switchers.length || !window.LanguageManager) return
+
+      function syncAll(instant) {
+        const lang = window.LanguageManager.getLang()
+        const idx = lang === 'zh' ? 1 : 0
+
+        document.querySelectorAll('[data-lang-switcher]').forEach((root) => {
+          const slider = root.querySelector('[data-lang-slider]')
+          if (slider) {
+            if (instant) slider.style.transition = 'none'
+            slider.style.transform = `translate3d(${idx * 100}%, 0, 0)`
+            if (instant) {
+              void slider.offsetWidth
+              slider.style.transition = ''
+            }
+          }
+
+          root.querySelectorAll('[data-lang-option]').forEach((btn) => {
+            const active = btn.getAttribute('data-lang-option') === lang
+            btn.classList.toggle('active', active)
+            btn.setAttribute('aria-pressed', String(active))
+          })
+        })
+      }
+
+      switchers.forEach((root) => {
+        if (root.dataset.bound === 'true') return
+        root.dataset.bound = 'true'
+
+        root.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-lang-option]')
+          if (!btn || !window.LanguageManager) return
+          const targetLang = btn.getAttribute('data-lang-option')
+          if (targetLang === window.LanguageManager.getLang()) return
+          window.LanguageManager.setLang(targetLang)
+        })
+      })
+
+      if (!window.__langSwitcherGlobalBound) {
+        window.__langSwitcherGlobalBound = true
+        document.addEventListener('langchange', () => syncAll(false))
+      }
+
+      syncAll(true)
+    }
+
+    document.addEventListener('DOMContentLoaded', initLangSwitchers)
+    document.addEventListener('astro:page-load', initLangSwitchers)
+    if (document.readyState !== 'loading') {
+      initLangSwitchers()
+    }
+  })()
+</script>
+
+<style>
+  .lang-switcher {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(2, 1.85rem);
+    align-items: center;
+    height: 1.85rem;
+    padding: 0.16rem;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition:
+      border-color 0.2s ease-out,
+      background-color 0.2s ease-out;
+  }
+
+  .lang-switcher:hover {
+    border-color: var(--border-strong);
+  }
+
+  .lang-slider {
+    position: absolute;
+    top: 0.16rem;
+    bottom: 0.16rem;
+    left: 0.16rem;
+    width: calc((100% - 0.32rem) / 2);
+    border-radius: 6px;
+    background: var(--bg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  :global(html.dark) .lang-slider {
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .lang-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    padding: 0;
+    height: 100%;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    font-weight: 450;
+    letter-spacing: 0.01em;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.18s ease-out;
+  }
+
+  .lang-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .lang-btn.active {
+    color: var(--text-primary);
+    font-weight: 550;
+  }
+</style>

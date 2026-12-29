@@ -1,0 +1,119 @@
+---
+import { getEntry } from 'astro:content'
+import { render } from 'astro:content'
+
+const aboutEntry = await getEntry('about', 'about')
+const hasContent = aboutEntry?.body ? aboutEntry.body.replace(/<!--[\s\S]*?-->/g, '').trim().length > 0 : false
+const { Content } = hasContent && aboutEntry ? await render(aboutEntry) : { Content: null }
+---
+
+{hasContent && Content && (
+  <div class="about prose stagger-item" style="--stagger-delay: 55ms;">
+    <Content />
+  </div>
+)}
+
+<style>
+  .about:not(:empty) {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .about :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .about :global(.profile-hero) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .about :global(.profile-role) {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .about :global(.profile-bio) {
+    margin: 0;
+    color: var(--text-primary);
+    line-height: 1.82;
+  }
+
+  .about :global(.profile-bio-zh) {
+    margin: 0;
+    font-size: var(--font-size-s);
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .about :global(.profile-meta) {
+    margin: 0.35rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-family: var(--sans);
+    font-size: var(--font-size-s);
+  }
+
+  .about :global(.profile-meta-row) {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .about :global(.profile-meta dt) {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+  }
+
+  .about :global(.profile-meta dd) {
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  .about :global(.profile-links) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .about :global(.profile-links a),
+  .about :global(.meta-link) {
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-strong);
+    padding: 0.05rem 0.15rem;
+    border-radius: 4px;
+    transition:
+      border-color 0.2s ease-out,
+      opacity 0.2s ease-out;
+  }
+
+  .about :global(.profile-links a:hover),
+  .about :global(.meta-link:hover) {
+    border-bottom-color: var(--text-primary);
+  }
+
+  .about :global(.meta-sep) {
+    color: var(--text-tertiary);
+    user-select: none;
+  }
+
+  @media (max-width: 520px) {
+    .about :global(.profile-meta-row) {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

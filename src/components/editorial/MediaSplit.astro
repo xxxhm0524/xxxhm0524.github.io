@@ -1,0 +1,151 @@
+---
+interface Props {
+  src: string
+  alt: string
+  caption?: string
+  position?: 'left' | 'right'
+  ratio?: '1:1' | '2:3' | '3:2'
+  valign?: 'top' | 'center'
+  frame?: 'none' | 'hairline' | 'gallery'
+}
+
+const {
+  src,
+  alt,
+  caption,
+  position = 'left',
+  ratio = '1:1',
+  valign = 'center',
+  frame = 'hairline'
+} = Astro.props
+
+const templateMap: Record<string, string> = {
+  '1:1': '1fr 1fr',
+  '2:3': position === 'left' ? '0.82fr 1.18fr' : '1.18fr 0.82fr',
+  '3:2': position === 'left' ? '1.18fr 0.82fr' : '0.82fr 1.18fr'
+}
+const gridCols = templateMap[ratio] || '1fr 1fr'
+---
+
+<div
+  class={`ed-split ed-pos-${position} ed-valign-${valign} ed-frame-${frame}`}
+  style={`--split-cols: ${gridCols};`}
+>
+  <figure class="ed-split-media">
+    <div class="ed-split-box" data-fluid-surface>
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        data-preview="true"
+        data-caption={caption || alt}
+      />
+    </div>
+    {caption && <figcaption class="ed-split-caption">{caption}</figcaption>}
+  </figure>
+
+  <div class="ed-split-prose">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .ed-split {
+    display: grid;
+    grid-template-columns: var(--split-cols);
+    gap: 1.75rem;
+    margin: 2.35rem 0;
+  }
+
+  .ed-split.ed-valign-center {
+    align-items: center;
+  }
+
+  .ed-split.ed-valign-top {
+    align-items: start;
+  }
+
+  .ed-split.ed-pos-right .ed-split-media {
+    order: 2;
+  }
+
+  .ed-split.ed-pos-right .ed-split-prose {
+    order: 1;
+  }
+
+  .ed-split-media {
+    margin: 0 !important;
+    text-align: left !important;
+  }
+
+  .ed-split-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    line-height: 0;
+    background: var(--surface);
+    transition:
+      border-color 0.25s ease-out,
+      box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ed-split-box:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .ed-split-box:active {
+    transform: scale(0.99);
+  }
+
+  .ed-frame-hairline .ed-split-box {
+    border: 1px solid var(--border);
+  }
+
+  .ed-frame-gallery .ed-split-box {
+    padding: 0.55rem;
+    border: 1px solid var(--border);
+  }
+
+  .ed-split-box img {
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    border-radius: 0;
+  }
+
+  .ed-frame-gallery .ed-split-box img {
+    border-radius: 4px;
+  }
+
+  .ed-split-caption {
+    margin-top: 0.55rem;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    text-align: left !important;
+    line-height: 1.55;
+  }
+
+  .ed-split-prose :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .ed-split-prose :global(> :last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 680px) {
+    .ed-split {
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    .ed-split.ed-pos-right .ed-split-media,
+    .ed-split.ed-pos-right .ed-split-prose {
+      order: initial;
+    }
+  }
+</style>

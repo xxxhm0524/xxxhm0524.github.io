@@ -1,0 +1,66 @@
+---
+import type { TransitionProps } from '@/types'
+
+type Props = TransitionProps
+
+const { class: className = '' } = Astro.props
+---
+
+<div class={className} id="transition-wrapper">
+  <slot />
+</div>
+
+<script is:inline>
+  function cleanupHover() {
+    const hoveredLinks = document.querySelectorAll('ul a:hover')
+    hoveredLinks.forEach((link) => {
+      link.style.opacity = ''
+    })
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    setTimeout(cleanupHover, 50)
+  })
+
+  document.addEventListener('touchstart', cleanupHover, { passive: true })
+</script>
+
+<style is:inline>
+  @supports (view-transition-name: none) {
+    @media not (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root) {
+        animation: editorialPageOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+      }
+
+      ::view-transition-new(root) {
+        opacity: 0;
+        animation: editorialPageIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+        will-change: filter, opacity, transform;
+      }
+    }
+  }
+
+  @keyframes editorialPageOut {
+    0% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes editorialPageIn {
+    0% {
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+</style>

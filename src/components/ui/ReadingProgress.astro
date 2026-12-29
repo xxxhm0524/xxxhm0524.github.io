@@ -1,0 +1,58 @@
+<div class="reading-progress" aria-hidden="true">
+  <div class="reading-progress-bar" id="reading-progress-bar"></div>
+</div>
+
+<script is:inline>
+  ;(function () {
+    let rafId = null
+
+    function updateProgress() {
+      rafId = null
+      const bar = document.getElementById('reading-progress-bar')
+      if (!bar) return
+
+      const docEl = document.documentElement
+      const scrollTop = window.scrollY || docEl.scrollTop
+      const scrollHeight = docEl.scrollHeight - window.innerHeight
+      const ratio = scrollHeight > 0 ? Math.min(1, Math.max(0, scrollTop / scrollHeight)) : 0
+      bar.style.transform = `scaleX(${ratio})`
+    }
+
+    function onScroll() {
+      if (rafId !== null) return
+      rafId = requestAnimationFrame(updateProgress)
+    }
+
+    if (!window.__readingProgressBound) {
+      window.__readingProgressBound = true
+      window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('resize', onScroll, { passive: true })
+      document.addEventListener('astro:page-load', updateProgress)
+    }
+
+    updateProgress()
+  })()
+</script>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    z-index: 90;
+    pointer-events: none;
+    background: transparent;
+  }
+
+  .reading-progress-bar {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: var(--text-primary);
+    opacity: 0.42;
+    will-change: transform;
+  }
+</style>

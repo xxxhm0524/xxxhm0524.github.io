@@ -1,0 +1,353 @@
+/* ============================================================================
+   CelestialThemeSwitch: Corner Hanging Cloud (Day) & Star (Night) Toggle
+   Pure CSS-first state driven by html.dark / html:not(.dark)
+   ============================================================================ */
+
+.celestial-dock {
+  position: fixed;
+  top: 0;
+  right: clamp(1.25rem, 4.2vw, 3.25rem);
+  z-index: 80;
+  pointer-events: none;
+}
+
+.celestial-trigger {
+  position: relative;
+  pointer-events: auto;
+  display: block;
+  width: 3.75rem;
+  height: 7.25rem;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.celestial-trigger:focus-visible {
+  outline: none;
+}
+
+.celestial-trigger:focus-visible .celestial-body {
+  outline: 1.5px dashed var(--text-tertiary);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.celestial-pendant {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform-origin: top center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform, opacity;
+}
+
+/* Light Mode resting: Cloud hangs, Star parked above ceiling */
+html:not(.dark) .celestial-pendant--cloud:not(.is-exiting):not(.is-entering):not(.is-holding) {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+  animation: celestialPendulum 6.4s ease-in-out infinite;
+}
+
+html:not(.dark) .celestial-pendant--star:not(.is-exiting):not(.is-entering) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-140px) scale(0.8);
+  animation: none;
+}
+
+/* Dark Mode resting: Star hangs, Cloud parked above ceiling */
+html.dark .celestial-pendant--star:not(.is-exiting):not(.is-entering):not(.is-holding) {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+  animation: celestialPendulum 6.4s ease-in-out infinite;
+}
+
+html.dark .celestial-pendant--cloud:not(.is-exiting):not(.is-entering) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-140px) scale(0.8);
+  animation: none;
+}
+
+/* Temporary hold above ceiling while outgoing retracts and theme flips */
+.celestial-pendant.is-holding {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateX(-50%) translateY(-140px) scale(0.8) !important;
+  animation: none !important;
+}
+
+/* Fine vertical hanging thread */
+.celestial-thread {
+  display: block;
+  width: 1px;
+  height: 3.15rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--text-tertiary) 35%, transparent) 0%,
+    var(--border-strong) 45%,
+    var(--text-secondary) 100%
+  );
+  transition:
+    height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease-out;
+}
+
+/* Delicate tie knot bead between thread and ornament */
+.celestial-knot {
+  display: block;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  opacity: 0.65;
+  margin-top: -1px;
+  margin-bottom: -2px;
+  transition: opacity 0.25s ease-out;
+}
+
+/* Ornament body */
+.celestial-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+  transform-origin: top center;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.celestial-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  transform: translate(-50%, -58%) scale(0.6);
+  background: radial-gradient(circle, var(--flow-wash-strong) 0%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.celestial-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: visible;
+  color: var(--text-primary);
+  opacity: 0.78;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.05));
+  transition:
+    opacity 0.25s ease-out,
+    filter 0.35s ease-out;
+}
+
+.celestial-cloud-shape {
+  fill: var(--bg);
+  transition: fill 0.25s ease-out;
+}
+
+.celestial-star-shape {
+  fill: color-mix(in srgb, var(--text-primary) 10%, var(--bg));
+  transition: fill 0.25s ease-out;
+}
+
+.celestial-star-sparkle {
+  transform-origin: 27.8px 25.45px;
+  animation: celestialStarTwinkle 3.4s ease-in-out infinite;
+}
+
+.celestial-label {
+  margin-top: 0.3rem;
+  font-family: var(--sans);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.28s ease-out,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* HOVER STATE: Thread lowers slightly, active pendant grows smoothly larger & floats buoyantly */
+@media (hover: hover) and (pointer: fine) {
+  html:not(.dark) .celestial-trigger:not(.is-switching):hover .celestial-pendant--cloud,
+  html.dark .celestial-trigger:not(.is-switching):hover .celestial-pendant--star {
+    animation: none;
+  }
+
+  html:not(.dark) .celestial-trigger:not(.is-switching):hover .celestial-pendant--cloud .celestial-thread,
+  html.dark .celestial-trigger:not(.is-switching):hover .celestial-pendant--star .celestial-thread {
+    height: 3.65rem;
+  }
+
+  html:not(.dark) .celestial-trigger:not(.is-switching):hover .celestial-pendant--cloud .celestial-knot,
+  html.dark .celestial-trigger:not(.is-switching):hover .celestial-pendant--star .celestial-knot {
+    opacity: 0.95;
+  }
+
+  html:not(.dark) .celestial-trigger:not(.is-switching):hover .celestial-pendant--cloud .celestial-body,
+  html.dark .celestial-trigger:not(.is-switching):hover .celestial-pendant--star .celestial-body {
+    animation: celestialHoverFloat 2.2s ease-in-out infinite;
+  }
+
+  html:not(.dark) .celestial-trigger:not(.is-switching):hover .celestial-pendant--cloud .celestial-svg,
+  html.dark .celestial-trigger:not(.is-switching):hover .celestial-pendant--star .celestial-svg {
+    opacity: 1;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.1));
+  }
+
+  html.dark .celestial-trigger:not(.is-switching):hover .celestial-pendant--star .celestial-svg {
+    filter: drop-shadow(0 0 14px rgba(255, 248, 225, 0.28));
+  }
+
+  html:not(.dark) .celestial-trigger:not(.is-switching):hover .celestial-pendant--cloud .celestial-halo,
+  html.dark .celestial-trigger:not(.is-switching):hover .celestial-pendant--star .celestial-halo {
+    opacity: 1;
+    transform: translate(-50%, -58%) scale(1.15);
+  }
+
+  html:not(.dark) .celestial-trigger:not(.is-switching):hover .celestial-pendant--cloud .celestial-label,
+  html.dark .celestial-trigger:not(.is-switching):hover .celestial-pendant--star .celestial-label {
+    opacity: 0.85;
+    transform: translateY(0);
+  }
+}
+
+/* CLICK EXIT: slight cord tug anticipation, then glides swiftly UP & vanishes */
+.celestial-pendant.is-exiting {
+  animation: celestialPullUp 280ms cubic-bezier(0.55, 0.04, 0.72, 0.25) forwards !important;
+  pointer-events: none;
+}
+
+.celestial-pendant.is-exiting .celestial-label {
+  opacity: 0 !important;
+}
+
+/* CLICK ENTER: drops gracefully DOWN from ceiling with elastic pendulum settle */
+.celestial-pendant.is-entering {
+  animation: celestialDropIn 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+@keyframes celestialPendulum {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(-1.1deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(1.5px) rotate(1.1deg);
+  }
+}
+
+@keyframes celestialHoverFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1.22) rotate(-2.2deg);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.26) rotate(2.2deg);
+  }
+}
+
+@keyframes celestialPullUp {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1.18);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(7px) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-140px) scale(0.76);
+  }
+}
+
+@keyframes celestialDropIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-135px) scale(0.8) rotate(-5deg);
+  }
+  46% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(11px) scale(1.06) rotate(3.2deg);
+  }
+  68% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-5px) scale(0.98) rotate(-1.6deg);
+  }
+  84% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(2px) scale(1.01) rotate(0.7deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes celestialStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+/* Compact proportion on mobile so it hangs gracefully above the header bar with zero overlap */
+@media (max-width: 768px) {
+  .celestial-dock {
+    right: 1rem;
+  }
+
+  .celestial-trigger {
+    width: 2.85rem;
+    height: 3.6rem;
+  }
+
+  .celestial-thread {
+    height: 0.85rem;
+  }
+
+  .celestial-cloud-svg {
+    width: 30px;
+    height: 22px;
+  }
+
+  .celestial-star-svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .celestial-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celestial-pendant,
+  .celestial-star-sparkle {
+    animation: none !important;
+  }
+}

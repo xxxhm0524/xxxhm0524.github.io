@@ -1,0 +1,100 @@
+---
+title: '写作与排版手册：插图、多字体与可持续更新'
+pubDate: '2026-12-25'
+summary: '一份随时可查阅的日常更新速查手册：新建文章、插图组件、字体控制、数学公式、代码高亮与 Giscus 上线配置。'
+tags: ['指南', '工具']
+font: 'sans'
+---
+
+import Callout from '@/components/editorial/Callout.astro'
+import Font from '@/components/editorial/Font.astro'
+
+这个博客基于开源极简主题 **Chiri (Astro)** 深度精修而来。所有文章都是纯文本的 `.md` 或 `.mdx` 文件，存放在 `src/content/posts/` 目录中，无需数据库，也无需担心平台迁移。
+
+## 一、如何可持续地更新文章
+
+只需在项目根目录执行一条命令，即可自动生成带日期与 Frontmatter 模板的新文章（完美支持中文标题）：
+
+```bash
+# 创建一篇普通 MDX 文章（默认，支持插图与字体组件）
+pnpm new "关于阅读习惯的一次整理" --slug reading-habits --tags "随笔,阅读" --font serif
+
+# 创建一篇纯 Markdown 随笔
+pnpm new "雨夜短记" --slug rainy-night --md --font kai
+
+# 创建一篇草稿（文件名自动加 _ 前缀，不会出现在公开列表）
+pnpm new "未完成的思考" --slug wip-note --draft
+```
+
+写作完成后，提交代码并推送到 GitHub；仓库内置的 `.github/workflows/deploy.yml` 会自动触发构建并发布最新版本。
+
+## 二、每篇文章的 Frontmatter 字段
+
+```yaml
+---
+title: '文章标题'
+pubDate: '2026-12-26'
+summary: '一句话摘要（可选，显示在标题下方与 SEO 描述）'
+tags: ['随笔', '设计']        # 可选，首页自动生成标签筛选
+font: 'sans'                  # 可选：sans | serif | kai | mono
+comments: true                # 可选：设为 false 可在单篇文章隐藏评论区
+---
+```
+
+## 三、精细插图排版速查
+
+普通 Markdown 图片语法 `![图片说明](/images/xxx.jpg)` 会自动居中排版、生成图注并接入点击灯箱缩放。如果你希望呈现杂志级的丰富版式，在 `.mdx` 中引入组件即可：
+
+| 组件 | 适用场景 | 常用属性 |
+| :--- | :--- | :--- |
+| `<Figure />` | 单图精排、破格宽图、画廊装裱 | `size="compact \| normal \| wide \| full"`、`frame="none \| hairline \| gallery"`、`credit` |
+| `<ImageGrid />` | 双栏 / 三栏摄影与插画对照画廊 | `cols={2 \| 3}`、`size="normal \| wide"`、`ratio="4/3 \| 3/2 \| 1/1"` |
+| `<MediaSplit />` | 杂志风左图右文 / 左文右图并排 | `position="left \| right"`、`ratio="1:1 \| 2:3 \| 3:2"`、`valign="top \| center"` |
+| `<Font />` | 正文局部切换不同字体风格 | `family="sans \| serif \| kai \| mono"`、`as="span \| p \| div"` |
+| `<Callout />` | 极简注记、提示与引用卡片 | `type="note \| tip \| quote \| caution"`、`title` |
+| `<Epigraph />` | 书卷式开篇题词 | `author`、`source`、`font="kai \| serif"` |
+
+示例代码：
+
+```mdx
+import Figure from '@/components/editorial/Figure.astro'
+import ImageGrid from '@/components/editorial/ImageGrid.astro'
+
+<Figure
+  src="/images/editorial/morning-desk.jpg"
+  alt="书桌晨光"
+  caption="图 1 · 宽幅画廊装裱"
+  size="wide"
+  frame="gallery"
+/>
+```
+
+## 四、多字体支持说明
+
+博客内置四套中英文搭配字体：
+
+1. <Font family="sans">**现代无衬（Sans）** — 清晰现代，适合技术笔记与日常记录。</Font>
+2. <Font family="serif">**书卷衬线（Serif）** — 温润优雅，适合深度长文与文化随笔。</Font>
+3. <Font family="kai">**人文楷韵（Kai）** — 带有手写纸墨气息，适合札记、摘录与书信。</Font>
+4. <Font family="mono">**等宽手记（Mono）** — 严谨利落，适合代码日志与实验记录。</Font>
+
+读者在右上角 `Aa` 面板中的选择会保存在浏览器本地；点击「跟随文章」则恢复由每篇文章 `font` 字段决定的默认字体。
+
+## 五、公式、任务列表与评论接入
+
+如果你会记录理工或科研思考，KaTeX 数学公式已默认就绪。例如行内公式 $E = mc^2$，以及独立公式：
+
+$$
+\mathcal{L}(\theta) = -\frac{1}{N} \sum_{i=1}^{N} \log p_\theta(y_i \mid x_i)
+$$
+
+上线检查清单：
+
+- [x] 在 `src/config.ts` 修改站点名称、作者名与域名
+- [x] 编辑 `src/content/about/about.md` 写下你的个人简介
+- [ ] 在 GitHub 开启仓库 Discussions，并在 `giscus.app` 获取配置填入 `src/config.ts`
+- [ ] 推送到 GitHub，在仓库 Settings → Pages 中选择 `GitHub Actions` 完成自动发布
+
+<Callout type="tip" title="关于评论区">
+  在填入 Giscus 参数之前，文章底部会自动以「本地预览模式」运行，你可以直接发表测试留言查看视觉效果；一旦在 <code>src/config.ts</code> 中填入 <code>repo</code>、<code>repoId</code> 与 <code>categoryId</code>，博客便会无缝切换为真实的 GitHub Giscus 评论并自动同步明暗主题。
+</Callout>

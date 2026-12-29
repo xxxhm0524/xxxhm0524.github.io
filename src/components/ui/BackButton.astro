@@ -1,0 +1,117 @@
+---
+import { themeConfig } from '@/config'
+---
+
+<a
+  href="/"
+  class="back-button"
+  data-magnetic
+  data-magnetic-strength="0.18"
+  aria-label="Back to home"
+  data-i18n-aria-en="Back to home"
+  data-i18n-aria-zh="返回首页"
+>
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path
+      d="M2.5 6.5H9.5C11.1569 6.5 12.5 7.84315 12.5 9.5V9.5C12.5 11.1569 11.1569 12.5 9.5 12.5H7.5M2.5 6.5L5.5 9.5M2.5 6.5L5.5 3.5"
+      stroke="currentColor"
+      stroke-width="1.25"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    ></path>
+  </svg>
+  <span data-lang-only="en">Home</span>
+  <span data-lang-only="zh">返回首页</span>
+</a>
+
+<script
+  is:inline
+  define:vars={{
+    contentWidth: themeConfig.general.contentWidth,
+    centeredLayout: themeConfig.general.centeredLayout,
+    toc: themeConfig.post.toc
+  }}
+>
+  ;(function () {
+    function adjustBackButtonPosition() {
+      const button = document.querySelector('.back-button')
+      if (!button) return
+
+      if (!centeredLayout) {
+        button.classList.remove('fixed-position')
+        button.style.left = ''
+        return
+      }
+
+      const pageWidth = window.innerWidth
+      const contentWidthValue = parseFloat(contentWidth)
+      const widthValue = Math.min(contentWidthValue, 50)
+      const shouldUseCustomWidth = widthValue > 25
+      const finalWidthValue = shouldUseCustomWidth ? widthValue : 25
+      const margin = (pageWidth - finalWidthValue * 16) / 2
+      const baseMinSpace = 11 * 16
+      const minSpace = toc ? baseMinSpace + 52 : baseMinSpace + 12
+
+      if (margin >= minSpace) {
+        button.classList.add('fixed-position')
+        const basePosition = margin - baseMinSpace
+        const leftPosition = toc ? basePosition - 40 : basePosition
+        button.style.left = `${leftPosition}px`
+      } else {
+        button.classList.remove('fixed-position')
+        button.style.left = ''
+      }
+    }
+
+    adjustBackButtonPosition()
+
+    if (!window.__backBtnBound) {
+      window.__backBtnBound = true
+      document.addEventListener('astro:page-load', adjustBackButtonPosition)
+      window.addEventListener('resize', adjustBackButtonPosition)
+    }
+  })()
+</script>
+
+<style>
+  .back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--sans);
+    font-size: var(--font-size-s);
+    letter-spacing: 0.01em;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border: none;
+    background-color: transparent;
+    position: relative;
+    padding: 0;
+    transition: color 0.2s ease-out;
+    text-decoration: none;
+  }
+
+  .back-button:hover {
+    color: var(--text-primary);
+  }
+
+  .back-button svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    flex-shrink: 0;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .back-button:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .back-button.fixed-position {
+    position: fixed;
+    top: 5.65rem;
+    margin-bottom: 0;
+    padding-left: 0.75rem;
+    z-index: 20;
+  }
+</style>

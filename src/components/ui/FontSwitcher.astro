@@ -1,0 +1,466 @@
+<div class="font-switcher" data-font-switcher>
+  <button
+    type="button"
+    class="font-trigger"
+    data-font-trigger
+    data-magnetic
+    data-magnetic-strength="0.22"
+    aria-label="Typography settings"
+    data-i18n-aria-en="Typography settings"
+    data-i18n-aria-zh="排版与字体设置"
+    aria-expanded="false"
+    title="Typography & text size"
+    data-i18n-title-en="Typography & text size"
+    data-i18n-title-zh="切换阅读字体与字号"
+  >
+    <span class="trigger-glyph" aria-hidden="true">Aa</span>
+  </button>
+
+  <div
+    class="font-popover"
+    data-font-popover
+    role="dialog"
+    aria-label="Typography settings"
+    data-i18n-aria-en="Typography settings"
+    data-i18n-aria-zh="字体与字号设置"
+    hidden
+  >
+    <div class="popover-section">
+      <div class="section-header">
+        <span class="section-label">
+          <span data-lang-only="en">Typeface</span>
+          <span data-lang-only="zh">字体风格</span>
+        </span>
+        <button
+          type="button"
+          class="auto-reset-btn"
+          data-font-option="auto"
+          data-fluid-surface
+          title="Use article default font"
+          data-i18n-title-en="Use article default font"
+          data-i18n-title-zh="恢复文章默认字体"
+        >
+          <span data-lang-only="en">Auto</span>
+          <span data-lang-only="zh">跟随文章</span>
+        </button>
+      </div>
+      <div class="font-grid">
+        <button type="button" class="font-card" data-font-option="sans" data-fluid-surface>
+          <span class="font-sample sample-sans">永 · Aa</span>
+          <span class="font-name">
+            <span data-lang-only="en">Modern Sans</span>
+            <span data-lang-only="zh">现代无衬</span>
+          </span>
+        </button>
+        <button type="button" class="font-card" data-font-option="serif" data-fluid-surface>
+          <span class="font-sample sample-serif">永 · Aa</span>
+          <span class="font-name">
+            <span data-lang-only="en">Editorial Serif</span>
+            <span data-lang-only="zh">书卷衬线</span>
+          </span>
+        </button>
+        <button type="button" class="font-card" data-font-option="kai" data-fluid-surface>
+          <span class="font-sample sample-kai">永 · Aa</span>
+          <span class="font-name">
+            <span data-lang-only="en">Kai Script</span>
+            <span data-lang-only="zh">人文楷韵</span>
+          </span>
+        </button>
+        <button type="button" class="font-card" data-font-option="mono" data-fluid-surface>
+          <span class="font-sample sample-mono">永 · Aa</span>
+          <span class="font-name">
+            <span data-lang-only="en">Monospace</span>
+            <span data-lang-only="zh">等宽手记</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="popover-divider"></div>
+
+    <div class="popover-section">
+      <div class="section-header">
+        <span class="section-label">
+          <span data-lang-only="en">Text Size</span>
+          <span data-lang-only="zh">阅读字号</span>
+        </span>
+      </div>
+      <div class="size-segment" data-size-segment>
+        <span class="size-slider" data-size-slider aria-hidden="true"></span>
+        <button type="button" class="size-btn" data-size-option="sm">
+          <span data-lang-only="en">Compact</span>
+          <span data-lang-only="zh">紧凑</span>
+        </button>
+        <button type="button" class="size-btn" data-size-option="md">
+          <span data-lang-only="en">Default</span>
+          <span data-lang-only="zh">标准</span>
+        </button>
+        <button type="button" class="size-btn" data-size-option="lg">
+          <span data-lang-only="en">Relaxed</span>
+          <span data-lang-only="zh">舒朗</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  ;(function () {
+    function initFontSwitchers() {
+      const switchers = document.querySelectorAll('[data-font-switcher]')
+      if (!switchers.length || !window.FontManager) return
+
+      function syncSizeSliders(instant) {
+        const sizeIndexMap = { sm: 0, md: 1, lg: 2 }
+        const activeSize = window.FontManager.getEffectiveSize()
+        const idx = sizeIndexMap[activeSize] ?? 1
+
+        document.querySelectorAll('[data-size-slider]').forEach((slider) => {
+          if (instant) slider.style.transition = 'none'
+          slider.style.transform = `translate3d(${idx * 100}%, 0, 0)`
+          if (instant) {
+            void slider.offsetWidth
+            slider.style.transition = ''
+          }
+        })
+      }
+
+      function updateAllStates(instantSlider) {
+        if (!window.FontManager) return
+        const activeFont = window.FontManager.getEffectiveFont()
+        const storedFont = window.FontManager.getStoredFont()
+        const activeSize = window.FontManager.getEffectiveSize()
+
+        document.querySelectorAll('[data-font-switcher]').forEach((root) => {
+          root.querySelectorAll('[data-font-option]').forEach((btn) => {
+            const val = btn.getAttribute('data-font-option')
+            if (val === 'auto') {
+              btn.classList.toggle('active', storedFont === null)
+            } else {
+              btn.classList.toggle('active', val === activeFont)
+            }
+          })
+
+          root.querySelectorAll('[data-size-option]').forEach((btn) => {
+            const val = btn.getAttribute('data-size-option')
+            btn.classList.toggle('active', val === activeSize)
+          })
+        })
+
+        syncSizeSliders(Boolean(instantSlider))
+      }
+
+      function closeAll(exceptRoot) {
+        document.querySelectorAll('[data-font-switcher]').forEach((root) => {
+          if (root === exceptRoot) return
+          const pop = root.querySelector('[data-font-popover]')
+          const btn = root.querySelector('[data-font-trigger]')
+          if (pop) pop.hidden = true
+          if (btn) btn.setAttribute('aria-expanded', 'false')
+          root.classList.remove('open')
+        })
+      }
+
+      switchers.forEach((root) => {
+        if (root.dataset.bound === 'true') return
+        root.dataset.bound = 'true'
+
+        const trigger = root.querySelector('[data-font-trigger]')
+        const popover = root.querySelector('[data-font-popover]')
+        if (!trigger || !popover) return
+
+        trigger.addEventListener('click', (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          const willOpen = popover.hidden
+          closeAll(willOpen ? root : null)
+          popover.hidden = !willOpen
+          trigger.setAttribute('aria-expanded', String(willOpen))
+          root.classList.toggle('open', willOpen)
+          if (willOpen) {
+            syncSizeSliders(true)
+          }
+        })
+
+        popover.addEventListener('click', (e) => {
+          e.stopPropagation()
+          const fontBtn = e.target.closest('[data-font-option]')
+          if (fontBtn) {
+            const val = fontBtn.getAttribute('data-font-option')
+            window.FontManager.setFont(val)
+            updateAllStates(false)
+            return
+          }
+
+          const sizeBtn = e.target.closest('[data-size-option]')
+          if (sizeBtn) {
+            const val = sizeBtn.getAttribute('data-size-option')
+            window.FontManager.setSize(val)
+            updateAllStates(false)
+          }
+        })
+      })
+
+      if (!window.__fontSwitcherGlobalBound) {
+        window.__fontSwitcherGlobalBound = true
+        document.addEventListener('click', () => closeAll(null))
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeAll(null)
+        })
+        document.addEventListener('fontchange', () => updateAllStates(false))
+      }
+
+      updateAllStates(true)
+    }
+
+    document.addEventListener('DOMContentLoaded', initFontSwitchers)
+    document.addEventListener('astro:page-load', initFontSwitchers)
+    if (document.readyState !== 'loading') {
+      initFontSwitchers()
+    }
+  })()
+</script>
+
+<style>
+  .font-switcher {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .font-trigger {
+    background: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.85rem;
+    padding: 0 0.45rem;
+    border-radius: 7px;
+    color: var(--text-primary);
+    opacity: 0.48;
+    transition:
+      opacity 0.2s ease-out,
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .font-trigger:hover,
+  .font-switcher.open .font-trigger {
+    opacity: 1;
+    background-color: var(--surface);
+    border-color: var(--border);
+  }
+
+  .font-trigger:active {
+    transform: scale(0.93);
+  }
+
+  .trigger-glyph {
+    font-family: var(--serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .font-popover {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    right: 0;
+    width: 15.5rem;
+    padding: 0.85rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.09);
+    z-index: 60;
+    transform-origin: top right;
+    animation: popoverIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(html.dark) .font-popover {
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .font-popover[hidden] {
+    display: none;
+  }
+
+  @keyframes popoverIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.55rem;
+  }
+
+  .section-label {
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+  }
+
+  .auto-reset-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.18s ease-out;
+  }
+
+  .auto-reset-btn:hover {
+    color: var(--text-primary);
+    background: var(--surface);
+  }
+
+  .auto-reset-btn.active {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+
+  .font-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .font-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.18rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      background-color 0.18s ease-out,
+      border-color 0.18s ease-out,
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .font-card:hover {
+    background: var(--surface);
+    border-color: var(--border-strong);
+  }
+
+  .font-card:active {
+    transform: scale(0.97);
+  }
+
+  .font-card.active {
+    background: var(--surface);
+    border-color: var(--text-primary);
+  }
+
+  .font-sample,
+  .font-name {
+    position: relative;
+    z-index: 1;
+  }
+
+  .font-sample {
+    font-size: 0.92rem;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .sample-sans {
+    font-family: var(--sans);
+  }
+
+  .sample-serif {
+    font-family: var(--serif);
+  }
+
+  .sample-kai {
+    font-family: var(--kai);
+  }
+
+  .sample-mono {
+    font-family: var(--mono);
+    font-size: 0.84rem;
+  }
+
+  .font-name {
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+    line-height: 1.2;
+  }
+
+  .popover-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.75rem 0;
+  }
+
+  .size-segment {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0.22rem;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .size-slider {
+    position: absolute;
+    top: 0.22rem;
+    bottom: 0.22rem;
+    left: 0.22rem;
+    width: calc((100% - 0.44rem) / 3);
+    border-radius: 6px;
+    background: var(--bg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .size-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    border-radius: 6px;
+    padding: 0.3rem 0.4rem;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.18s ease-out;
+  }
+
+  .size-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .size-btn.active {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+</style>

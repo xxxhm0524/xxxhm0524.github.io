@@ -1,0 +1,535 @@
+---
+import FormattedDate from '@/components/widgets/FormattedDate.astro'
+import type { PostListProps } from '@/types'
+import { themeConfig } from '@/config'
+
+const { posts } = Astro.props as PostListProps
+
+const allTags: string[] = []
+for (const post of posts) {
+  for (const tag of post.data.tags || []) {
+    if (!allTags.includes(tag)) allTags.push(tag)
+  }
+}
+---
+
+{allTags.length > 0 && (
+  <div
+    class="tag-filter stagger-item"
+    style="--stagger-delay: 105ms;"
+    data-tag-filter
+    role="tablist"
+    aria-label="按标签筛选文章"
+  >
+    <span class="tag-slider" data-tag-slider aria-hidden="true"></span>
+    <button
+      type="button"
+      class="tag-chip active"
+      data-tag="all"
+      data-fluid-surface
+      role="tab"
+      aria-selected="true"
+    >
+      <span data-lang-only="en">All</span>
+      <span data-lang-only="zh">全部</span>
+    </button>
+    {allTags.map((tag) => (
+      <button
+        type="button"
+        class="tag-chip"
+        data-tag={tag}
+        data-fluid-surface
+        role="tab"
+        aria-selected="false"
+      >
+        {tag}
+      </button>
+    ))}
+  </div>
+)}
+
+{posts.length === 0 ? (
+  <div class="notes-empty stagger-item" style="--stagger-delay: 120ms;">
+    <div data-lang-only="en">
+      <p class="notes-heading">Notes</p>
+      <p class="notes-placeholder">
+        Writing, study notes, and project logs will be published here soon.
+      </p>
+    </div>
+    <div data-lang-only="zh">
+      <p class="notes-heading">随笔与笔记</p>
+      <p class="notes-placeholder">
+        学习笔记、技术记录与个人随笔将陆续更新于此。
+      </p>
+    </div>
+  </div>
+) : (
+  <div class="post-list-shell" data-post-shell>
+    <div class="post-hover-track" data-hover-track aria-hidden="true"></div>
+    <ul class="post-list" data-post-list>
+      {posts.map((post, idx) => (
+        <li
+          data-tags={(post.data.tags || []).join(',')}
+          class="stagger-item"
+          style={`--stagger-delay: ${140 + idx * 55}ms;`}
+        >
+          <a href={`/${post.id}/`} class="post-row-link" data-fluid-surface>
+            <div class={`post-item ${!themeConfig.date.dateOnRight ? 'date-left' : ''}`}>
+              {!themeConfig.date.dateOnRight && (
+                <p class="date font-features">
+                  <FormattedDate date={post.data.pubDate} context="list" />
+                </p>
+              )}
+              <p class="title">{post.data.title}</p>
+              {themeConfig.date.dateOnRight && (
+                <div class={themeConfig.general.postListDottedDivider ? 'dotted-divider' : 'divider'} />
+              )}
+              {themeConfig.date.dateOnRight && (
+                <div class="meta-right">
+                  <p class="date font-features">
+                    <FormattedDate date={post.data.pubDate} context="list" />
+                  </p>
+                  <span class="row-arrow" aria-hidden="true">↗</span>
+                </div>
+              )}
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+<div class="placeholder"></div>
+
+<script is:inline>
+  ;(function () {
+    function initPostListInteractions() {
+      const bar = document.querySelector('[data-tag-filter]')
+      const slider = bar?.querySelector('[data-tag-slider]')
+      const shell = document.querySelector('[data-post-shell]')
+      const track = shell?.querySelector('[data-hover-track]')
+      const list = document.querySelector('[data-post-list]')
+
+      // 1. Fluid Sliding Tag Pill
+      if (bar && list && bar.dataset.bound !== 'true') {
+        bar.dataset.bound = 'true'
+        const buttons = Array.from(bar.querySelectorAll('[data-tag]'))
+        const items = Array.from(list.querySelectorAll('li'))
+
+        function moveSlider(targetBtn, instant) {
+          if (!slider || !targetBtn) return
+          if (instant) {
+            slider.style.transition = 'none'
+          }
+          slider.style.width = `${targetBtn.offsetWidth}px`
+          slider.style.height = `${targetBtn.offsetHeight}px`
+          slider.style.transform = `translate3d(${targetBtn.offsetLeft}px, ${targetBtn.offsetTop}px, 0)`
+          slider.style.opacity = '1'
+          if (instant) {
+            void slider.offsetWidth
+            slider.style.transition = ''
+          }
+        }
+
+        const initialActive = bar.querySelector('.tag-chip.active') || buttons[0]
+        requestAnimationFrame(() => moveSlider(initialActive, true))
+
+        window.addEventListener('resize', () => {
+          const cur = bar.querySelector('.tag-chip.active')
+          if (cur) moveSlider(cur, true)
+        })
+
+        document.addEventListener('langchange', () => {
+          requestAnimationFrame(() => {
+            const cur = bar.querySelector('.tag-chip.active')
+            if (cur) moveSlider(cur, false)
+          })
+        })
+
+        bar.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-tag]')
+          if (!btn) return
+          const selected = btn.getAttribute('data-tag')
+
+          buttons.forEach((b) => {
+            const active = b === btn
+            b.classList.toggle('active', active)
+            b.setAttribute('aria-selected', String(active))
+          })
+
+          moveSlider(btn, false)
+
+          // Reset hover track when list changes
+          if (track) track.style.opacity = '0'
+
+          let visibleIdx = 0
+          items.forEach((li) => {
+            const match =
+              selected === 'all' ||
+              (li.getAttribute('data-tags') || '').split(',').filter(Boolean).includes(selected)
+
+            li.hidden = !match
+            if (match) {
+              li.classList.remove('filter-flow-in')
+              li.style.setProperty('--filter-delay', `${visibleIdx * 42}ms`)
+              void li.offsetWidth
+              li.classList.add('filter-flow-in')
+              visibleIdx++
+            }
+          })
+        })
+      }
+
+      // 2. Fluid Vertical Gliding Hover Track on Post List
+      if (shell && track && list && shell.dataset.trackBound !== 'true') {
+        shell.dataset.trackBound = 'true'
+        const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        if (!isFinePointer) return
+
+        let hasEntered = false
+
+        function moveTrackTo(rowLink) {
+          const shellRect = shell.getBoundingClientRect()
+          const rowRect = rowLink.getBoundingClientRect()
+          const top = rowRect.top - shellRect.top
+
+          if (!hasEntered) {
+            track.style.transition = 'opacity 0.2s ease-out'
+            track.style.transform = `translate3d(0, ${top}px, 0)`
+            track.style.height = `${rowRect.height}px`
+            track.style.opacity = '1'
+            void track.offsetWidth
+            track.style.transition = ''
+            hasEntered = true
+          } else {
+            track.style.transform = `translate3d(0, ${top}px, 0)`
+            track.style.height = `${rowRect.height}px`
+            track.style.opacity = '1'
+          }
+        }
+
+        list.addEventListener('pointerover', (e) => {
+          const rowLink = e.target.closest('.post-row-link')
+          if (!rowLink) return
+          moveTrackTo(rowLink)
+        })
+
+        list.addEventListener('focusin', (e) => {
+          const rowLink = e.target.closest('.post-row-link')
+          if (!rowLink) return
+          moveTrackTo(rowLink)
+        })
+
+        shell.addEventListener('pointerleave', () => {
+          track.style.opacity = '0'
+          hasEntered = false
+        })
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initPostListInteractions)
+    document.addEventListener('astro:page-load', initPostListInteractions)
+    if (document.readyState !== 'loading') {
+      initPostListInteractions()
+    }
+  })()
+</script>
+
+<style>
+  .tag-filter {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 1.45rem 0 1.35rem;
+  }
+
+  .tag-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease-out;
+    will-change: transform, width;
+  }
+
+  .tag-chip {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.2rem 0.72rem;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      color 0.2s ease-out,
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tag-chip:hover {
+    color: var(--text-primary);
+  }
+
+  .tag-chip:active {
+    transform: scale(0.95);
+  }
+
+  .tag-chip.active {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .post-list-shell {
+    position: relative;
+    margin: 0 -0.75rem;
+  }
+
+  .post-hover-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.95rem;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease-out;
+    will-change: transform, opacity;
+  }
+
+  ul.post-list {
+    position: relative;
+    z-index: 1;
+    padding: 0;
+    margin: 0;
+    list-style-type: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  li[hidden] {
+    display: none;
+  }
+
+  li.filter-flow-in {
+    opacity: 0;
+    transform: translateY(6px);
+    animation: filterFlowIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--filter-delay, 0ms);
+  }
+
+  @keyframes filterFlowIn {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .post-row-link {
+    color: var(--text-primary);
+    display: block;
+    text-decoration: none;
+    padding: 0 0.75rem;
+    border-radius: 10px;
+    transition:
+      opacity 0.2s ease-out,
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .post-row-link:active {
+    transform: scale(0.992);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    ul.post-list:hover .post-row-link {
+      opacity: 0.44;
+    }
+
+    ul.post-list:hover .post-row-link:hover {
+      opacity: 1;
+    }
+
+    .post-row-link:hover .title {
+      transform: translateX(4px);
+    }
+
+    .post-row-link:hover .divider {
+      background-color: var(--border-strong);
+    }
+
+    .post-row-link:hover .dotted-divider {
+      color: var(--text-secondary);
+    }
+
+    .post-row-link:hover .date {
+      color: var(--text-primary);
+      opacity: 0.72;
+    }
+
+    .post-row-link:hover .row-arrow {
+      opacity: 0.75;
+      transform: translate(0, 0);
+      width: 0.85rem;
+      margin-left: 0.35rem;
+    }
+  }
+
+  .post-item {
+    position: relative;
+    z-index: 1;
+    height: 2.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .post-item.date-left {
+    justify-content: flex-start;
+  }
+
+  .post-item.date-left .title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .post-item.date-left .date {
+    margin-right: 0.75rem;
+  }
+
+  .title {
+    margin: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .meta-right {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .date {
+    margin: 0;
+    color: var(--text-secondary);
+    opacity: 0.78;
+    font-size: var(--font-size-s);
+    letter-spacing: var(--spacing-s);
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition:
+      color 0.2s ease-out,
+      opacity 0.2s ease-out;
+  }
+
+  .row-arrow {
+    display: inline-block;
+    width: 0;
+    margin-left: 0;
+    overflow: hidden;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    opacity: 0;
+    transform: translate(-5px, 3px);
+    transition:
+      opacity 0.24s ease-out,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .divider {
+    flex: 1 1 auto;
+    min-width: 2.5rem;
+    margin: 0 0.25rem;
+    height: 0.5px;
+    background-color: var(--border);
+    transition: background-color 0.24s ease-out;
+  }
+
+  .dotted-divider {
+    flex: 1 1 3rem;
+    min-width: 3rem;
+    max-width: 100%;
+    text-align: end;
+    letter-spacing: 5px;
+    height: 1.675rem;
+    overflow: hidden;
+    color: var(--text-tertiary);
+    opacity: 0.75;
+  }
+
+  .dotted-divider::after {
+    content: '·····························································································································································';
+    pointer-events: none;
+  }
+
+  .notes-empty {
+    padding: 0.4rem 0 0.25rem;
+  }
+
+  .notes-heading {
+    margin: 0 0 0.6rem;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .notes-placeholder {
+    margin: 0 0 0.25rem;
+    font-size: var(--font-size-s);
+    color: var(--text-secondary);
+  }
+
+  .notes-placeholder-zh {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+  }
+
+  .placeholder {
+    height: 2.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .post-list-shell {
+      margin: 0 -0.45rem;
+    }
+
+    .post-row-link {
+      padding: 0 0.45rem;
+    }
+
+    .post-hover-track,
+    .row-arrow {
+      display: none;
+    }
+  }
+</style>

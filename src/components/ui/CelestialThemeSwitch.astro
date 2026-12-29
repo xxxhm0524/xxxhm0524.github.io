@@ -1,0 +1,206 @@
+<!--
+  CelestialThemeSwitch: Signature corner hanging Cloud (Day) & Star (Night) theme toggle
+  Styles live in src/styles/celestial.css (imported by global.css) for zero-flash consistency across all pages.
+-->
+<div class="celestial-dock" id="celestial-theme-dock" transition:persist="celestial-theme-dock">
+  <button
+    type="button"
+    class="celestial-trigger"
+    id="celestial-theme-trigger"
+    data-celestial-trigger
+    aria-label="切换白昼与夜晚模式"
+    title="点击切换夜晚 / 白昼模式"
+  >
+    <!-- Day Pendant: Hanging Cloud -->
+    <span class="celestial-pendant celestial-pendant--cloud" data-pendant="light" aria-hidden="true">
+      <span class="celestial-thread"></span>
+      <span class="celestial-knot"></span>
+      <span class="celestial-body">
+        <span class="celestial-halo"></span>
+        <svg
+          class="celestial-svg celestial-cloud-svg"
+          width="38"
+          height="28"
+          viewBox="0 0 38 28"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            class="celestial-cloud-shape"
+            d="M11.2 22.5H27.4C31.15 22.5 34.2 19.65 34.2 16.1C34.2 12.82 31.6 10.12 28.25 9.78C27.18 6.18 23.78 3.6 19.75 3.6C15.18 3.6 11.42 6.95 10.95 11.28C7.62 11.58 5 14.2 5 17.4C5 20.22 7.78 22.5 11.2 22.5Z"
+            stroke="currentColor"
+            stroke-width="1.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            class="celestial-cloud-contour"
+            d="M14.2 13.3C15.2 10.4 17.5 8.8 20.4 8.8"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            opacity="0.38"
+          ></path>
+          <circle cx="29.4" cy="18.2" r="0.85" fill="currentColor" opacity="0.32"></circle>
+        </svg>
+        <span class="celestial-label">
+          <span data-lang-only="en">Day</span>
+          <span data-lang-only="zh">白昼</span>
+        </span>
+      </span>
+    </span>
+
+    <!-- Night Pendant: Hanging Star -->
+    <span class="celestial-pendant celestial-pendant--star" data-pendant="dark" aria-hidden="true">
+      <span class="celestial-thread"></span>
+      <span class="celestial-knot"></span>
+      <span class="celestial-body">
+        <span class="celestial-halo"></span>
+        <svg
+          class="celestial-svg celestial-star-svg"
+          width="36"
+          height="36"
+          viewBox="0 0 36 36"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            class="celestial-star-shape"
+            d="M18 4.2C18.85 11.4 21.6 14.15 28.8 15C21.6 15.85 18.85 18.6 18 25.8C17.15 18.6 14.4 15.85 7.2 15C14.4 14.15 17.15 11.4 18 4.2Z"
+            stroke="currentColor"
+            stroke-width="1.25"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            class="celestial-star-sparkle"
+            d="M27.8 22.5C28.1 24.4 28.85 25.15 30.75 25.45C28.85 25.75 28.1 26.5 27.8 28.4C27.5 26.5 26.75 25.75 24.85 25.45C26.75 25.15 27.5 24.4 27.8 22.5Z"
+            fill="currentColor"
+            opacity="0.62"
+          ></path>
+          <circle cx="9.6" cy="24.2" r="0.95" fill="currentColor" opacity="0.45"></circle>
+        </svg>
+        <span class="celestial-label">
+          <span data-lang-only="en">Night</span>
+          <span data-lang-only="zh">星夜</span>
+        </span>
+      </span>
+    </span>
+  </button>
+</div>
+
+<script is:inline>
+  ;(function () {
+    function syncAria() {
+      const trigger = document.getElementById('celestial-theme-trigger')
+      if (!trigger) return
+      const isDark = document.documentElement.classList.contains('dark')
+      const isZh = document.documentElement.dataset.lang === 'zh'
+      trigger.setAttribute(
+        'aria-label',
+        isZh
+          ? isDark
+            ? '当前夜晚模式，点击切换至白昼模式'
+            : '当前白昼模式，点击切换至夜晚模式'
+          : isDark
+            ? 'Dark mode active, click to switch to Day mode'
+            : 'Light mode active, click to switch to Night mode'
+      )
+      trigger.setAttribute(
+        'title',
+        isZh
+          ? isDark
+            ? '点击拉起星星，切换至白昼模式'
+            : '点击拉起白云，切换至夜晚模式'
+          : isDark
+            ? 'Switch to Day mode'
+            : 'Switch to Night mode'
+      )
+    }
+
+    function bindCelestialSwitch() {
+      const trigger = document.getElementById('celestial-theme-trigger')
+      if (!trigger) return
+
+      syncAria()
+
+      if (trigger.dataset.celestialBound === 'true') return
+      trigger.dataset.celestialBound = 'true'
+
+      let isAnimating = false
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        if (isAnimating || !window.ThemeManager) return
+
+        const cloud = trigger.querySelector('[data-pendant="light"]')
+        const star = trigger.querySelector('[data-pendant="dark"]')
+        if (!cloud || !star) return
+
+        const isDarkNow = document.documentElement.classList.contains('dark')
+        const outgoing = isDarkNow ? star : cloud
+        const incoming = isDarkNow ? cloud : star
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const rect = trigger.getBoundingClientRect()
+        const origin = {
+          x: rect.left + rect.width / 2,
+          y: rect.top + Math.min(rect.height * 0.65, 68)
+        }
+
+        if (reduceMotion) {
+          window.ThemeManager.toggle(origin)
+          syncAria()
+          return
+        }
+
+        isAnimating = true
+        trigger.classList.add('is-switching')
+
+        // Hold incoming parked above ceiling while outgoing retracts and theme flips
+        incoming.classList.remove('is-entering', 'is-exiting')
+        incoming.classList.add('is-holding')
+
+        // Step 1: Outgoing pendant pulls swiftly upward & vanishes
+        outgoing.classList.remove('is-entering', 'is-holding')
+        void outgoing.offsetWidth
+        outgoing.classList.add('is-exiting')
+
+        // Step 2: Trigger silky circular fluid theme sweep right as outgoing clears top edge
+        window.setTimeout(() => {
+          window.ThemeManager.toggle(origin)
+          syncAria()
+        }, 190)
+
+        // Step 3: Incoming pendant drops gracefully down from top edge as the wave expands
+        window.setTimeout(() => {
+          outgoing.classList.remove('is-exiting')
+          incoming.classList.remove('is-holding')
+          void incoming.offsetWidth
+          incoming.classList.add('is-entering')
+        }, 280)
+
+        // Step 4: Hand back cleanly to pure CSS resting state after full sweep & settle
+        window.setTimeout(() => {
+          incoming.classList.remove('is-entering', 'is-holding')
+          outgoing.classList.remove('is-exiting', 'is-holding')
+          trigger.classList.remove('is-switching')
+          syncAria()
+          isAnimating = false
+        }, 1020)
+      })
+    }
+
+    if (!window.__celestialGlobalBound) {
+      window.__celestialGlobalBound = true
+      document.addEventListener('themechange', syncAria)
+      document.addEventListener('langchange', syncAria)
+      document.addEventListener('astro:page-load', bindCelestialSwitch)
+      document.addEventListener('DOMContentLoaded', bindCelestialSwitch)
+    }
+
+    if (document.readyState !== 'loading') {
+      bindCelestialSwitch()
+    }
+  })()
+</script>

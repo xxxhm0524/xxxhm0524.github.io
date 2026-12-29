@@ -1,0 +1,86 @@
+---
+import { themeConfig } from '@/config'
+import { ClientRouter } from 'astro:transitions'
+import ThemeManager from '@/components/ui/ThemeManager.astro'
+import FontManager from '@/components/ui/FontManager.astro'
+import LanguageManager from '@/components/ui/LanguageManager.astro'
+import FluidMotion from '@/components/ui/FluidMotion.astro'
+import CelestialThemeSwitch from '@/components/ui/CelestialThemeSwitch.astro'
+import TransitionWrapper from '@/components/layout/TransitionWrapper.astro'
+import type { LayoutProps } from '@/types'
+
+type Props = LayoutProps
+
+const { type = 'page', postFont } = Astro.props
+const rawLang = (themeConfig.site.language || 'en').toLowerCase()
+const initialLang = rawLang.startsWith('zh') ? 'zh' : 'en'
+const language = initialLang === 'zh' ? 'zh-CN' : 'en'
+const contentWidth = themeConfig.general.contentWidth
+const fadeAnimation = themeConfig.general.fadeAnimation
+const widthValue = Math.min(parseFloat(contentWidth), 50)
+const shouldUseCustomWidth = widthValue > 25
+const finalWidth = shouldUseCustomWidth ? `${widthValue}rem` : '25rem'
+const initialFont = postFont || themeConfig.typography.defaultFont
+const initialSize = themeConfig.typography.defaultSize
+---
+
+<html
+  lang={language}
+  data-lang={initialLang}
+  data-font={initialFont}
+  data-font-size={initialSize}
+  data-post-font={postFont || ''}
+>
+  <head>
+    <ThemeManager />
+    <FontManager />
+    <LanguageManager />
+    {fadeAnimation && <ClientRouter />}
+    <slot name="head" />
+  </head>
+  <body
+    data-centered={themeConfig.general.centeredLayout}
+    data-post-font={postFont || ''}
+    style={`
+      max-width: ${finalWidth};
+      ${shouldUseCustomWidth ? `--content-width: ${widthValue}rem;` : ''}
+    `}
+  >
+    <FluidMotion />
+    {themeConfig.general.themeToggle && <CelestialThemeSwitch />}
+    {fadeAnimation ? (
+      <TransitionWrapper type={type} class="layout-wrapper">
+        <slot />
+      </TransitionWrapper>
+    ) : (
+      <div class="layout-wrapper">
+        <slot />
+      </div>
+    )}
+
+    <script is:inline define:vars={{ fadeAnimation }}>
+      if (!fadeAnimation) {
+        const dispatchPageLoad = () => {
+          document.dispatchEvent(new Event('astro:page-load'))
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', dispatchPageLoad, { once: true })
+        } else {
+          queueMicrotask(dispatchPageLoad)
+        }
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .layout-wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+</style>

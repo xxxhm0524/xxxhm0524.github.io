@@ -1,0 +1,55 @@
+---
+import type { FontFamily } from '@/types'
+
+interface Props {
+  family: FontFamily
+  as?: 'span' | 'div' | 'p' | 'blockquote'
+  size?: 'sm' | 'md' | 'lg'
+  muted?: boolean
+}
+
+const { family = 'serif', as: Tag = 'span', size = 'md', muted = false } = Astro.props
+---
+
+<Tag class={`ed-font ed-font-${family} ed-font-size-${size} ${muted ? 'is-muted' : ''}`}><slot /></Tag>
+
+<style>
+  .ed-font-sans {
+    font-family: var(--sans);
+    letter-spacing: -0.005em;
+  }
+
+  .ed-font-serif {
+    font-family: var(--serif);
+    letter-spacing: 0.015em;
+  }
+
+  .ed-font-kai {
+    font-family: var(--kai);
+    letter-spacing: 0.025em;
+  }
+
+  .ed-font-mono {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    letter-spacing: -0.01em;
+  }
+
+  .ed-font-size-sm {
+    font-size: var(--font-size-s);
+  }
+
+  .ed-font-size-lg {
+    font-size: 1.08rem;
+  }
+
+  .ed-font.is-muted {
+    color: var(--text-secondary);
+  }
+
+  div.ed-font,
+  p.ed-font {
+    margin: 1.45em 0;
+    line-height: 1.9;
+  }
+</style>

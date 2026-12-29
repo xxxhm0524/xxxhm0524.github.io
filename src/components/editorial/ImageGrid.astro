@@ -1,0 +1,165 @@
+---
+interface GridImage {
+  src: string
+  alt: string
+  caption?: string
+}
+
+interface Props {
+  images: GridImage[]
+  cols?: 2 | 3
+  size?: 'normal' | 'wide'
+  ratio?: '4/3' | '3/2' | '1/1' | '16/10' | 'auto'
+  frame?: 'none' | 'hairline' | 'gallery'
+  caption?: string
+}
+
+const {
+  images = [],
+  cols = 2,
+  size = 'normal',
+  ratio = '4/3',
+  frame = 'hairline',
+  caption
+} = Astro.props
+---
+
+<figure class={`ed-grid-wrap ed-size-${size} ed-frame-${frame}`}>
+  <div class={`ed-grid ed-cols-${cols}`} style={ratio !== 'auto' ? `--grid-ratio: ${ratio};` : ''}>
+    {images.map((item) => (
+      <div class="ed-grid-cell">
+        <div class={`ed-grid-box ${ratio !== 'auto' ? 'has-ratio' : ''}`} data-fluid-surface>
+          <img
+            src={item.src}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+            data-preview="true"
+            data-caption={item.caption || item.alt}
+          />
+        </div>
+        {item.caption && <span class="ed-cell-caption">{item.caption}</span>}
+      </div>
+    ))}
+  </div>
+  {caption && <figcaption class="ed-grid-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .ed-grid-wrap {
+    margin: 2.35rem 0;
+  }
+
+  .ed-grid-wrap.ed-size-wide {
+    width: min(46rem, calc(100vw - 2.7rem));
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .ed-grid {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .ed-grid.ed-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ed-grid.ed-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ed-grid-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .ed-grid-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 7px;
+    line-height: 0;
+    background: var(--surface);
+    transition:
+      border-color 0.25s ease-out,
+      box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ed-grid-box:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .ed-grid-box:active {
+    transform: scale(0.99);
+  }
+
+  .ed-frame-hairline .ed-grid-box {
+    border: 1px solid var(--border);
+  }
+
+  .ed-frame-gallery .ed-grid-box {
+    padding: 0.55rem;
+    border: 1px solid var(--border);
+  }
+
+  .ed-grid-box.has-ratio img {
+    aspect-ratio: var(--grid-ratio);
+    object-fit: cover;
+  }
+
+  .ed-grid-box img {
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    border-radius: 0;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ed-frame-gallery .ed-grid-box img {
+    border-radius: 4px;
+  }
+
+  .ed-grid-box:hover img {
+    transform: scale(1.015);
+  }
+
+  .ed-cell-caption {
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    text-align: left;
+    line-height: 1.5;
+  }
+
+  .ed-grid-caption {
+    margin-top: 0.85rem;
+    text-align: center;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    .ed-grid-wrap.ed-size-wide {
+      width: 100%;
+      margin-left: 0;
+      transform: none;
+    }
+
+    .ed-grid.ed-cols-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .ed-grid.ed-cols-2,
+    .ed-grid.ed-cols-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

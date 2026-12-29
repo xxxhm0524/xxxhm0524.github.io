@@ -1,0 +1,668 @@
+---
+import { themeConfig } from '@/config'
+
+interface Props {
+  slug: string
+}
+
+const { slug } = Astro.props
+const { giscus } = themeConfig.comments
+const isGiscusConfigured = Boolean(giscus.repo && giscus.repoId && giscus.categoryId)
+---
+
+<section class="comments-section" aria-label="文章评论" data-comments-root data-post-slug={slug}>
+  <div class="comments-header">
+    <div class="comments-title-group">
+      <h2 class="comments-title">
+        <span data-lang-only="en">Comments</span>
+        <span data-lang-only="zh">评论</span>
+      </h2>
+      <span class="comments-subtitle">
+        {isGiscusConfigured ? (
+          'Powered by Giscus'
+        ) : (
+          <>
+            <span data-lang-only="en">Local preview · Interactive demo</span>
+            <span data-lang-only="zh">本地预览模式 · 支持即时试用留言</span>
+          </>
+        )}
+      </span>
+    </div>
+    {!isGiscusConfigured && (
+      <details class="giscus-setup-tip">
+        <summary>
+          <span data-lang-only="en">Connect GitHub</span>
+          <span data-lang-only="zh">接入 GitHub 评论</span>
+        </summary>
+        <div class="setup-popover">
+          <div data-lang-only="en">
+            <p>
+              Comments are saved in browser <code>localStorage</code> during preview. Switch to live GitHub Discussions
+              (Giscus) anytime:
+            </p>
+            <ol>
+              <li>Enable Discussions on your public GitHub repository.</li>
+              <li>
+                Visit <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">giscus.app</a> to get{' '}
+                <code>repo</code>, <code>repoId</code>, and <code>categoryId</code>.
+              </li>
+              <li>Fill them into <code>comments.giscus</code> in <code>src/config.ts</code>.</li>
+            </ol>
+          </div>
+          <div data-lang-only="zh">
+            <p>
+              当前处于本地预览态，留言会保存在浏览器 <code>localStorage</code>。上线后只需 1 分钟即可切换为真实的
+              GitHub Discussions（Giscus）评论：
+            </p>
+            <ol>
+              <li>将博客推送到公开 GitHub 仓库并开启 Discussions。</li>
+              <li>
+                前往 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer">giscus.app</a> 获取
+                <code>repo</code>、<code>repoId</code> 与 <code>categoryId</code>。
+              </li>
+              <li>填入 <code>src/config.ts</code> 的 <code>comments.giscus</code> 即可自动切换。</li>
+            </ol>
+          </div>
+        </div>
+      </details>
+    )}
+  </div>
+
+  {isGiscusConfigured ? (
+    <div
+      class="giscus-mount"
+      id="giscus-mount"
+      data-repo={giscus.repo}
+      data-repo-id={giscus.repoId}
+      data-category={giscus.category}
+      data-category-id={giscus.categoryId}
+      data-mapping={giscus.mapping}
+      data-strict={giscus.strict}
+      data-reactions-enabled={giscus.reactionsEnabled}
+      data-emit-metadata={giscus.emitMetadata}
+      data-input-position={giscus.inputPosition}
+      data-lang={giscus.lang}
+      data-loading={giscus.loading}
+    ></div>
+  ) : (
+    <div class="local-comments" data-local-comments>
+      <form class="comment-form" data-comment-form>
+        <div class="form-row">
+          <input
+            type="text"
+            name="author"
+            placeholder="Name (optional)"
+            data-i18n-placeholder-en="Name (optional)"
+            data-i18n-placeholder-zh="你的称呼（可选，默认访客）"
+            maxlength="32"
+            autocomplete="nickname"
+            class="comment-input"
+          />
+          <input
+            type="text"
+            name="tag"
+            placeholder="Affiliation / Website (optional)"
+            data-i18n-placeholder-en="Affiliation / Website (optional)"
+            data-i18n-placeholder-zh="来自何处 / 网站（可选）"
+            maxlength="48"
+            class="comment-input"
+          />
+        </div>
+        <textarea
+          name="body"
+          rows="3"
+          required
+          maxlength="1000"
+          placeholder="Leave a thought or comment..."
+          data-i18n-placeholder-en="Leave a thought or comment..."
+          data-i18n-placeholder-zh="写下你的想法、补充或读后感……"
+          class="comment-textarea"
+        ></textarea>
+        <div class="form-footer">
+          <span class="form-hint">
+            <span data-lang-only="en">Line breaks supported · Saved locally</span>
+            <span data-lang-only="zh">支持换行 · 本地预览实时生效</span>
+          </span>
+          <button type="submit" class="comment-submit" data-fluid-surface>
+            <span data-lang-only="en">Post</span>
+            <span data-lang-only="zh">发表评论</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="comment-list" data-comment-list></div>
+    </div>
+  )}
+</section>
+
+<script is:inline define:vars={{ isGiscusConfigured }}>
+  ;(function () {
+    function getGiscusTheme() {
+      return document.documentElement.classList.contains('dark') ? 'noborder_dark' : 'noborder_light'
+    }
+
+    function sendGiscusTheme(theme) {
+      const iframe = document.querySelector('iframe.giscus-frame')
+      if (!iframe || !iframe.contentWindow) return
+      iframe.contentWindow.postMessage(
+        {
+          giscus: {
+            setConfig: { theme }
+          }
+        },
+        'https://giscus.app'
+      )
+    }
+
+    function mountGiscus() {
+      const container = document.getElementById('giscus-mount')
+      if (!container) return
+
+      container.innerHTML = ''
+      const script = document.createElement('script')
+      script.src = 'https://giscus.app/client.js'
+      script.async = true
+      script.crossOrigin = 'anonymous'
+      script.setAttribute('data-repo', container.dataset.repo || '')
+      script.setAttribute('data-repo-id', container.dataset.repoId || '')
+      script.setAttribute('data-category', container.dataset.category || 'Announcements')
+      script.setAttribute('data-category-id', container.dataset.categoryId || '')
+      script.setAttribute('data-mapping', container.dataset.mapping || 'pathname')
+      script.setAttribute('data-strict', container.dataset.strict || '0')
+      script.setAttribute('data-reactions-enabled', container.dataset.reactionsEnabled || '1')
+      script.setAttribute('data-emit-metadata', container.dataset.emitMetadata || '0')
+      script.setAttribute('data-input-position', container.dataset.inputPosition || 'top')
+      script.setAttribute('data-theme', getGiscusTheme())
+      script.setAttribute('data-lang', document.documentElement.dataset.lang === 'zh' ? 'zh-CN' : 'en')
+      script.setAttribute('data-loading', container.dataset.loading || 'lazy')
+      container.appendChild(script)
+    }
+
+    function initLocalComments() {
+      const root = document.querySelector('[data-comments-root]')
+      const localBox = root?.querySelector('[data-local-comments]')
+      if (!root || !localBox || localBox.dataset.bound === 'true') return
+      localBox.dataset.bound = 'true'
+
+      const slug = root.getAttribute('data-post-slug') || 'index'
+      const storageKey = `blog-local-comments:${slug}`
+      const form = localBox.querySelector('[data-comment-form]')
+      const listEl = localBox.querySelector('[data-comment-list]')
+      if (!form || !listEl) return
+
+      const DEFAULT_SEED = [
+        {
+          id: 'seed-1',
+          author: '林澈',
+          tag: '读者',
+          body: '留白和字体的切换体验非常克制，切换到「人文楷韵」读随笔的时候很有纸质书的安静质感。',
+          createdAt: '2026.12.24',
+          likes: 3,
+          liked: false,
+          isSeed: true
+        },
+        {
+          id: 'seed-2',
+          author: 'K. Shen',
+          tag: '设计师',
+          body: '破格宽图和双栏画廊的间距控制得很舒服，点击还能直接进入灯箱键盘翻页。',
+          createdAt: '2026.12.25',
+          likes: 2,
+          liked: false,
+          isSeed: true
+        }
+      ]
+
+      function loadComments() {
+        try {
+          const raw = localStorage.getItem(storageKey)
+          if (raw) return JSON.parse(raw)
+        } catch {}
+        return DEFAULT_SEED
+      }
+
+      function saveComments(items) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(items))
+        } catch {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+      }
+
+      function render() {
+        const items = loadComments()
+        if (!items.length) {
+          listEl.innerHTML = '<p class="comment-empty">还没有留言，来写下第一条想法吧。</p>'
+          return
+        }
+
+        listEl.innerHTML = items
+          .map((item) => {
+            const safeAuthor = escapeHtml(item.author || '访客')
+            const safeTag = item.tag ? `<span class="comment-badge">${escapeHtml(item.tag)}</span>` : ''
+            const safeBody = escapeHtml(item.body).replace(/\n/g, '<br />')
+            const safeDate = escapeHtml(item.createdAt || '')
+            const deleteBtn = !item.isSeed
+              ? `<button type="button" class="comment-action" data-delete-id="${escapeHtml(item.id)}">删除</button>`
+              : ''
+            return `
+              <article class="comment-item">
+                <div class="comment-meta">
+                  <div class="comment-author-line">
+                    <span class="comment-author">${safeAuthor}</span>
+                    ${safeTag}
+                  </div>
+                  <time class="comment-date date">${safeDate}</time>
+                </div>
+                <p class="comment-body">${safeBody}</p>
+                <div class="comment-actions">
+                  <button type="button" class="comment-action ${item.liked ? 'liked' : ''}" data-like-id="${escapeHtml(item.id)}">
+                    ${item.liked ? '♥' : '♡'} ${item.likes || 0}
+                  </button>
+                  ${deleteBtn}
+                </div>
+              </article>
+            `
+          })
+          .join('')
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault()
+        const formData = new FormData(form)
+        const body = String(formData.get('body') || '').trim()
+        if (!body) return
+
+        const author = String(formData.get('author') || '').trim() || '访客'
+        const tag = String(formData.get('tag') || '').trim()
+        const now = new Date()
+        const pad = (n) => String(n).padStart(2, '0')
+        const dateStr = `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`
+
+        const items = loadComments()
+        items.unshift({
+          id: `local-${Date.now()}`,
+          author,
+          tag,
+          body,
+          createdAt: dateStr,
+          likes: 0,
+          liked: false,
+          isSeed: false
+        })
+        saveComments(items)
+        form.reset()
+        render()
+        const firstComment = listEl.querySelector('.comment-item')
+        if (firstComment) firstComment.classList.add('comment-fresh')
+      })
+
+      listEl.addEventListener('click', (e) => {
+        const likeBtn = e.target.closest('[data-like-id]')
+        if (likeBtn) {
+          const id = likeBtn.getAttribute('data-like-id')
+          const items = loadComments().map((item) => {
+            if (item.id !== id) return item
+            const liked = !item.liked
+            return { ...item, liked, likes: Math.max(0, (item.likes || 0) + (liked ? 1 : -1)) }
+          })
+          saveComments(items)
+          render()
+          return
+        }
+
+        const delBtn = e.target.closest('[data-delete-id]')
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-delete-id')
+          const items = loadComments().filter((item) => item.id !== id)
+          saveComments(items)
+          render()
+        }
+      })
+
+      render()
+    }
+
+    function initComments() {
+      if (isGiscusConfigured) {
+        mountGiscus()
+      } else {
+        initLocalComments()
+      }
+    }
+
+    if (!window.__commentsGlobalBound) {
+      window.__commentsGlobalBound = true
+      document.addEventListener('themechange', () => {
+        if (isGiscusConfigured) {
+          sendGiscusTheme(getGiscusTheme())
+        }
+      })
+      document.addEventListener('langchange', () => {
+        if (isGiscusConfigured) {
+          const iframe = document.querySelector('iframe.giscus-frame')
+          if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage(
+              {
+                giscus: {
+                  setConfig: { lang: document.documentElement.dataset.lang === 'zh' ? 'zh-CN' : 'en' }
+                }
+              },
+              'https://giscus.app'
+            )
+          }
+        }
+      })
+      document.addEventListener('astro:page-load', initComments)
+    }
+
+    initComments()
+  })()
+</script>
+
+<style>
+  .comments-section {
+    margin-top: 4rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .comments-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .comments-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .comments-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+  }
+
+  .comments-subtitle {
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  .giscus-setup-tip {
+    position: relative;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  .giscus-setup-tip summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition:
+      color 0.15s ease-out,
+      border-color 0.15s ease-out;
+  }
+
+  .giscus-setup-tip summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .giscus-setup-tip summary:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .setup-popover {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    width: min(22rem, calc(100vw - 3rem));
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    box-shadow: var(--shadow-soft);
+    z-index: 30;
+    line-height: 1.65;
+  }
+
+  .setup-popover p {
+    margin: 0 0 0.6rem;
+  }
+
+  .setup-popover ol {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  .setup-popover li {
+    margin-bottom: 0.3rem;
+  }
+
+  .setup-popover code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--code-bg);
+  }
+
+  .setup-popover a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 1.75rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 560px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .comment-input,
+  .comment-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: var(--font-body);
+    font-size: var(--font-size-s);
+    color: var(--text-primary);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0.55rem 0.75rem;
+    line-height: 1.6;
+    transition: border-color 0.15s ease-out;
+  }
+
+  .comment-input::placeholder,
+  .comment-textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.75;
+  }
+
+  .comment-input:focus,
+  .comment-textarea:focus {
+    outline: none;
+    border-color: var(--border-strong);
+  }
+
+  .comment-textarea {
+    resize: vertical;
+    min-height: 4.75rem;
+  }
+
+  .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .form-hint {
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  .comment-submit {
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    padding: 0.42rem 0.95rem;
+    border-radius: 7px;
+    border: 1px solid var(--text-primary);
+    background: var(--text-primary);
+    color: var(--bg);
+    cursor: pointer;
+    transition: opacity 0.15s ease-out;
+  }
+
+  .comment-submit:hover {
+    opacity: 0.85;
+  }
+
+  .comment-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .comment-list :global(.comment-empty) {
+    font-size: var(--font-size-s);
+    color: var(--text-secondary);
+    margin: 0.5rem 0;
+  }
+
+  .comment-list :global(.comment-item) {
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .comment-list :global(.comment-item.comment-fresh) {
+    animation: commentGlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes commentGlideIn {
+    0% {
+      opacity: 0;
+      transform: translateY(-8px);
+      background-color: var(--surface);
+      padding-left: 0.65rem;
+      padding-right: 0.65rem;
+      border-radius: 8px;
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+      background-color: transparent;
+      padding-left: 0;
+      padding-right: 0;
+      border-radius: 0;
+    }
+  }
+
+  .comment-list :global(.comment-item:last-child) {
+    border-bottom: none;
+  }
+
+  .comment-list :global(.comment-meta) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .comment-list :global(.comment-author-line) {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .comment-list :global(.comment-author) {
+    font-family: var(--sans);
+    font-size: var(--font-size-s);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+  }
+
+  .comment-list :global(.comment-badge) {
+    font-family: var(--sans);
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .comment-list :global(.comment-date) {
+    font-size: var(--font-size-xs);
+  }
+
+  .comment-list :global(.comment-body) {
+    margin: 0 0 0.55rem;
+    font-size: var(--font-size-s);
+    line-height: 1.75;
+    color: var(--text-primary);
+  }
+
+  .comment-list :global(.comment-actions) {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .comment-list :global(.comment-action) {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.15s ease-out;
+  }
+
+  .comment-list :global(.comment-action:hover),
+  .comment-list :global(.comment-action.liked) {
+    color: var(--text-primary);
+  }
+</style>

@@ -1,0 +1,351 @@
+<div id="image-viewer" class="image-viewer" role="dialog" aria-modal="true" aria-label="图片预览">
+  <button type="button" id="image-viewer-close" class="viewer-close" aria-label="关闭预览">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <button type="button" id="image-viewer-prev" class="viewer-nav viewer-prev" aria-label="上一张" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </button>
+
+  <div class="viewer-stage">
+    <img id="image-viewer-img" src="" alt="" />
+    <div id="image-viewer-meta" class="viewer-meta" hidden>
+      <p id="image-viewer-caption" class="viewer-caption"></p>
+      <span id="image-viewer-counter" class="viewer-counter"></span>
+    </div>
+  </div>
+
+  <button type="button" id="image-viewer-next" class="viewer-nav viewer-next" aria-label="下一张" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  type ImageViewerController = {
+    destroy: () => void
+  }
+
+  declare global {
+    interface Window {
+      __imageViewerController?: ImageViewerController | null
+    }
+  }
+
+  function initImageViewer() {
+    window.__imageViewerController?.destroy()
+
+    const viewer = document.getElementById('image-viewer')
+    const viewerImg = document.getElementById('image-viewer-img') as HTMLImageElement | null
+    const viewerMeta = document.getElementById('image-viewer-meta')
+    const viewerCaption = document.getElementById('image-viewer-caption')
+    const viewerCounter = document.getElementById('image-viewer-counter')
+    const closeBtn = document.getElementById('image-viewer-close')
+    const prevBtn = document.getElementById('image-viewer-prev') as HTMLButtonElement | null
+    const nextBtn = document.getElementById('image-viewer-next') as HTMLButtonElement | null
+    const contentArea =
+      document.querySelector<HTMLElement>('.prose') ||
+      document.querySelector<HTMLElement>('.content') ||
+      document.querySelector<HTMLElement>('article')
+
+    if (!viewer || !viewerImg || !contentArea) return
+
+    let gallery: HTMLImageElement[] = []
+    let currentIndex = -1
+
+    function collectGallery(): HTMLImageElement[] {
+      return Array.from(contentArea!.querySelectorAll<HTMLImageElement>('img[data-preview="true"]'))
+    }
+
+    function getCaption(img: HTMLImageElement): string {
+      if (img.dataset.caption) return img.dataset.caption
+      const figure = img.closest('figure')
+      const figcaption = figure?.querySelector('figcaption')
+      if (figcaption?.textContent?.trim()) return figcaption.textContent.trim()
+      return img.alt || ''
+    }
+
+    function renderAt(index: number) {
+      if (!gallery.length) return
+      currentIndex = ((index % gallery.length) + gallery.length) % gallery.length
+      const img = gallery[currentIndex]
+      const src = img.currentSrc || img.src
+      const caption = getCaption(img)
+
+      viewerImg!.src = src
+      viewerImg!.alt = img.alt || caption
+
+      const hasMultiple = gallery.length > 1
+      if (prevBtn) prevBtn.hidden = !hasMultiple
+      if (nextBtn) nextBtn.hidden = !hasMultiple
+
+      if (viewerCaption) viewerCaption.textContent = caption
+      if (viewerCounter) viewerCounter.textContent = hasMultiple ? `${currentIndex + 1} / ${gallery.length}` : ''
+      if (viewerMeta) viewerMeta.hidden = !caption && !hasMultiple
+    }
+
+    function showImage(target: HTMLImageElement) {
+      gallery = collectGallery()
+      const idx = gallery.indexOf(target)
+      renderAt(idx >= 0 ? idx : 0)
+
+      void viewer!.offsetWidth
+      viewer!.classList.add('active')
+      document.body.classList.add('image-viewer-open')
+      document.body.style.overflow = 'hidden'
+    }
+
+    function hideImage() {
+      viewer!.classList.remove('active')
+      document.body.classList.remove('image-viewer-open')
+      document.body.style.overflow = ''
+    }
+
+    function handleContentClick(e: MouseEvent) {
+      const target = e.target
+      if (!(target instanceof HTMLImageElement) || target.dataset.preview !== 'true') {
+        return
+      }
+      e.preventDefault()
+      showImage(target)
+    }
+
+    function handleViewerClick(e: MouseEvent) {
+      if (e.target === viewer || e.target === viewerImg) {
+        hideImage()
+      }
+    }
+
+    function handleCloseClick(e: MouseEvent) {
+      e.stopPropagation()
+      hideImage()
+    }
+
+    function handlePrevClick(e: MouseEvent) {
+      e.stopPropagation()
+      renderAt(currentIndex - 1)
+    }
+
+    function handleNextClick(e: MouseEvent) {
+      e.stopPropagation()
+      renderAt(currentIndex + 1)
+    }
+
+    function handleViewerTransitionEnd(e: TransitionEvent) {
+      if (e.propertyName === 'opacity' && !viewer!.classList.contains('active')) {
+        viewerImg!.src = ''
+        viewerImg!.alt = ''
+      }
+    }
+
+    function handleViewerTouchMove(e: TouchEvent) {
+      if (viewer!.classList.contains('active')) {
+        e.preventDefault()
+      }
+    }
+
+    function handleKeydown(e: KeyboardEvent) {
+      if (!viewer!.classList.contains('active')) return
+      if (e.key === 'Escape') {
+        hideImage()
+      } else if (e.key === 'ArrowLeft' && gallery.length > 1) {
+        renderAt(currentIndex - 1)
+      } else if (e.key === 'ArrowRight' && gallery.length > 1) {
+        renderAt(currentIndex + 1)
+      }
+    }
+
+    viewer.addEventListener('transitionend', handleViewerTransitionEnd)
+    viewer.addEventListener('click', handleViewerClick)
+    viewer.addEventListener('touchmove', handleViewerTouchMove, { passive: false })
+    closeBtn?.addEventListener('click', handleCloseClick)
+    prevBtn?.addEventListener('click', handlePrevClick)
+    nextBtn?.addEventListener('click', handleNextClick)
+    contentArea.addEventListener('click', handleContentClick)
+    document.addEventListener('keydown', handleKeydown)
+
+    viewer.classList.remove('active')
+
+    const controller: ImageViewerController = {
+      destroy() {
+        viewer.removeEventListener('transitionend', handleViewerTransitionEnd)
+        viewer.removeEventListener('click', handleViewerClick)
+        viewer.removeEventListener('touchmove', handleViewerTouchMove)
+        closeBtn?.removeEventListener('click', handleCloseClick)
+        prevBtn?.removeEventListener('click', handlePrevClick)
+        nextBtn?.removeEventListener('click', handleNextClick)
+        contentArea.removeEventListener('click', handleContentClick)
+        document.removeEventListener('keydown', handleKeydown)
+        document.body.classList.remove('image-viewer-open')
+        document.body.style.overflow = ''
+        viewer.classList.remove('active')
+
+        if (window.__imageViewerController === controller) {
+          window.__imageViewerController = null
+        }
+      }
+    }
+
+    window.__imageViewerController = controller
+  }
+
+  document.addEventListener('astro:page-load', initImageViewer)
+</script>
+
+<style>
+  .image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    box-sizing: border-box;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease-out,
+      visibility 0s linear 0.18s;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  .image-viewer.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 0.18s ease-out,
+      visibility 0s ease-out;
+  }
+
+  :global(.prose img[data-preview='true']) {
+    cursor: zoom-in;
+  }
+
+  .viewer-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    max-width: min(88vw, 70rem);
+  }
+
+  .image-viewer img {
+    max-width: min(88vw, 70rem);
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-soft);
+    cursor: zoom-out;
+  }
+
+  .viewer-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    max-width: 44rem;
+    text-align: center;
+    font-family: var(--sans);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  .viewer-meta[hidden] {
+    display: none;
+  }
+
+  .viewer-caption {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .viewer-counter {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.72;
+  }
+
+  .viewer-close,
+  .viewer-nav {
+    position: fixed;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      color 0.15s ease-out,
+      border-color 0.15s ease-out,
+      background-color 0.15s ease-out;
+  }
+
+  .viewer-close:hover,
+  .viewer-nav:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+
+  .viewer-close {
+    top: 1.25rem;
+    right: 1.25rem;
+  }
+
+  .viewer-nav {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .viewer-nav[hidden] {
+    display: none;
+  }
+
+  .viewer-prev {
+    left: 1.25rem;
+  }
+
+  .viewer-next {
+    right: 1.25rem;
+  }
+
+  @media (max-width: 768px) {
+    .image-viewer {
+      padding: 1rem;
+    }
+
+    .image-viewer img {
+      max-width: 94vw;
+      max-height: 74vh;
+    }
+
+    .viewer-prev {
+      left: 0.65rem;
+    }
+
+    .viewer-next {
+      right: 0.65rem;
+    }
+  }
+
+  body.image-viewer-open {
+    overflow: hidden;
+  }
+</style>

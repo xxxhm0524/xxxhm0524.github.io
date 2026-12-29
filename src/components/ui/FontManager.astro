@@ -1,0 +1,128 @@
+---
+import { themeConfig } from '@/config'
+
+const defaultFont = themeConfig.typography.defaultFont
+const defaultSize = themeConfig.typography.defaultSize
+---
+
+<script is:inline define:vars={{ defaultFont, defaultSize }}>
+  ;(function () {
+    if (window.FontManager && window.FontManager.initialized) {
+      window.FontManager.sync()
+      return
+    }
+
+    const VALID_FONTS = ['sans', 'serif', 'kai', 'mono']
+    const VALID_SIZES = ['sm', 'md', 'lg']
+
+    window.FontManager = {
+      FONT_KEY: 'blog-font-preference',
+      SIZE_KEY: 'blog-font-size',
+      DEFAULT_FONT: defaultFont || 'sans',
+      DEFAULT_SIZE: defaultSize || 'md',
+      initialized: false,
+
+      getPostFont() {
+        const attr = document.body?.dataset?.postFont || document.documentElement.dataset.postFont || ''
+        return VALID_FONTS.includes(attr) ? attr : null
+      },
+
+      getStoredFont() {
+        try {
+          const val = localStorage.getItem(this.FONT_KEY)
+          return val && VALID_FONTS.includes(val) ? val : null
+        } catch {
+          return null
+        }
+      },
+
+      setStoredFont(font) {
+        try {
+          if (!font || font === 'auto') {
+            localStorage.removeItem(this.FONT_KEY)
+          } else if (VALID_FONTS.includes(font)) {
+            localStorage.setItem(this.FONT_KEY, font)
+          }
+        } catch (e) {
+          console.warn('Failed to store font preference:', e)
+        }
+      },
+
+      getStoredSize() {
+        try {
+          const val = localStorage.getItem(this.SIZE_KEY)
+          return val && VALID_SIZES.includes(val) ? val : null
+        } catch {
+          return null
+        }
+      },
+
+      setStoredSize(size) {
+        try {
+          if (VALID_SIZES.includes(size)) {
+            localStorage.setItem(this.SIZE_KEY, size)
+          }
+        } catch (e) {
+          console.warn('Failed to store font size:', e)
+        }
+      },
+
+      getEffectiveFont() {
+        return this.getStoredFont() || this.getPostFont() || this.DEFAULT_FONT
+      },
+
+      getEffectiveSize() {
+        return this.getStoredSize() || this.DEFAULT_SIZE
+      },
+
+      apply(font, size) {
+        const nextFont = VALID_FONTS.includes(font) ? font : this.DEFAULT_FONT
+        const nextSize = VALID_SIZES.includes(size) ? size : this.DEFAULT_SIZE
+        document.documentElement.dataset.font = nextFont
+        document.documentElement.dataset.fontSize = nextSize
+
+        document.dispatchEvent(
+          new CustomEvent('fontchange', {
+            detail: {
+              font: nextFont,
+              size: nextSize,
+              storedFont: this.getStoredFont(),
+              postFont: this.getPostFont()
+            }
+          })
+        )
+      },
+
+      setFont(font) {
+        this.setStoredFont(font)
+        this.apply(this.getEffectiveFont(), this.getEffectiveSize())
+      },
+
+      setSize(size) {
+        this.setStoredSize(size)
+        this.apply(this.getEffectiveFont(), this.getEffectiveSize())
+      },
+
+      sync() {
+        this.apply(this.getEffectiveFont(), this.getEffectiveSize())
+      },
+
+      init() {
+        if (this.initialized) return
+        this.sync()
+        this.initialized = true
+      }
+    }
+
+    window.FontManager.init()
+
+    const syncFont = () => {
+      if (window.FontManager) {
+        window.FontManager.sync()
+      }
+    }
+
+    document.addEventListener('astro:after-swap', syncFont)
+    document.addEventListener('astro:page-load', syncFont)
+  })()
+</script>
